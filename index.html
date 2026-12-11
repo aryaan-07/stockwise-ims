@@ -1,0 +1,4154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Retail Inventory — StockWise IMS &amp; App Owner Control Plane</title>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Bootstrap 5.3.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #F4F5F7;
+      --surface-white: #FFFFFF;
+      --surface-slate: #EAECEF;
+      --carbon: #1C1C1E;
+      --carbon-soft: #2C2C2E;
+      --coral: #FF4419;
+      --coral-hover: #E63912;
+      --coral-soft: #FFF0EC;
+      --ink: #18181B;
+      --ink-muted: #71717A;
+      --ink-subtle: #9A9CA2;
+      --border-light: #ECEEF2;
+      --ok: #16A34A;
+      --ok-bg: #DCFCE7;
+      --warn: #D97706;
+      --warn-bg: #FEF3C7;
+      --bad: #DC2626;
+      --bad-bg: #FEE2E2;
+      --radius-card: 22px;
+      --radius-pill: 999px;
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.025);
+      --shadow-float: 0 14px 34px rgba(28, 28, 30, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      font-size: 14.5px;
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    /* Buttons */
+    .btn-coral {
+      background-color: var(--coral);
+      color: #fff;
+      border: none;
+      border-radius: 13px;
+      font-weight: 700;
+      padding: 0.6rem 1.15rem;
+      transition: all 0.16s ease;
+    }
+    .btn-coral:hover, .btn-coral:focus {
+      background-color: var(--coral-hover);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .btn-carbon {
+      background-color: var(--carbon);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font-weight: 700;
+      padding: 0.65rem 1.2rem;
+      transition: all 0.16s ease;
+    }
+    .btn-carbon:hover, .btn-carbon:focus {
+      background-color: #000;
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background-color: var(--surface-white);
+      color: var(--ink);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      font-weight: 600;
+      padding: 0.5rem 0.95rem;
+      transition: all 0.15s ease;
+    }
+    .btn-ghost:hover {
+      background-color: #EFEFF3;
+      color: var(--ink);
+    }
+
+    .form-control, .form-select {
+      border-radius: 12px;
+      border: 1px solid #E2E4E9;
+      padding: 0.56rem 0.85rem;
+      font-size: 14px;
+      background-color: #FAFAFB;
+      transition: all 0.15s ease;
+    }
+    .form-control:focus, .form-select:focus {
+      background-color: #fff;
+      border-color: var(--coral);
+      box-shadow: 0 0 0 3px rgba(255, 68, 25, 0.14);
+    }
+
+    .form-switch .form-check-input {
+      width: 2.6em;
+      height: 1.35em;
+      cursor: pointer;
+    }
+    .form-switch .form-check-input:checked {
+      background-color: var(--coral);
+      border-color: var(--coral);
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    /* Bento Card Surface */
+    .bento-card {
+      background: var(--surface-white);
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-card);
+      padding: 22px;
+    }
+
+    /* Impersonation / Preview Banner */
+    .preview-banner {
+      background: var(--carbon);
+      color: #fff;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* App Shell Layout */
+    .app-container {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 18px 24px 44px;
+    }
+
+    /* Top Header Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: var(--coral);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 20px;
+      box-shadow: 0 6px 16px rgba(255, 68, 25, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      line-height: 1.15;
+      font-weight: 800;
+      font-size: 15.5px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    .role-pill-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 99px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .role-pill-badge.owner {
+      background: var(--carbon);
+      color: #fff;
+    }
+    .role-pill-badge.business {
+      background: var(--coral-soft);
+      color: var(--coral);
+    }
+
+    .cloud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid var(--border-light);
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: all 0.15s ease;
+    }
+    .cloud-pill.live {
+      background: #ECFDF5;
+      color: #047857;
+      border-color: #A7F3D0;
+    }
+    .cloud-pill.local {
+      background: #FFF7ED;
+      color: #C2410C;
+      border-color: #FED7AA;
+    }
+
+    .plan-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .plan-free { background: #F1F2F6; color: #52525B; }
+    .plan-pro { background: #FFF0EC; color: var(--coral); }
+    .plan-enterprise { background: var(--carbon); color: #fff; }
+    .plan-vip { background: #FEF3C7; color: #B45309; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .header-search-wrap {
+      position: relative;
+      width: 235px;
+    }
+    .header-search-input {
+      width: 100%;
+      height: 42px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-light);
+      background: var(--surface-white);
+      padding: 0 16px 0 38px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      box-shadow: var(--shadow-card);
+    }
+    .header-search-input:focus {
+      outline: none;
+      border-color: var(--coral);
+    }
+    .header-search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .pill-control {
+      background: var(--surface-white);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-pill);
+      height: 42px;
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--ink);
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+    }
+
+    .circle-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--surface-white);
+      border: 1px solid var(--border-light);
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      position: relative;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      padding: 0;
+    }
+    .circle-btn:hover { background: #F3F4F6; }
+
+    .notif-badge {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      min-width: 19px;
+      height: 19px;
+      border-radius: 99px;
+      background: var(--carbon);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      padding: 0 4px;
+      border: 2px solid var(--bg-canvas);
+    }
+
+    .avatar-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--surface-white);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-pill);
+      padding: 4px 14px 4px 5px;
+      height: 42px;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+    }
+
+    .avatar-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--carbon);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* Main Workspace Grid: 72px Left Icon Rail + Content Canvas */
+    .workspace {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Floating Narrow Vertical Icon Rail */
+    .icon-rail {
+      position: sticky;
+      top: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: calc(100vh - 115px);
+      gap: 18px;
+    }
+
+    .rail-group {
+      background: var(--surface-white);
+      border: 1px solid var(--border-light);
+      border-radius: 28px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .rail-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.16s ease;
+    }
+    .rail-btn:hover {
+      background: #F4F4F6;
+      color: var(--ink);
+    }
+    .rail-btn.active {
+      background: var(--carbon);
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(28, 28, 30, 0.22);
+    }
+    .rail-btn.locked {
+      opacity: 0.48;
+    }
+    .rail-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .rail-lock-dot {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      font-size: 9px;
+      background: #FEE2E2;
+      color: #DC2626;
+      border-radius: 50%;
+      width: 15px;
+      height: 15px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+    .rail-btn::after {
+      content: attr(data-label);
+      position: absolute;
+      left: 58px;
+      background: var(--carbon);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-4px);
+      transition: all 0.15s ease;
+      z-index: 120;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    .rail-btn:hover::after {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* Bento Dashboard Layout (Left 70% / Right 30%) */
+    .bento-dashboard {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 20px;
+      align-items: start;
+    }
+    .bento-left-stack, .bento-right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    /* 3 Hero KPI Cards */
+    .hero-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .hero-card {
+      border-radius: var(--radius-card);
+      padding: 20px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 212px;
+      overflow: hidden;
+    }
+    .hero-card.dark { background: var(--carbon); color: #FFFFFF; }
+    .hero-card.coral { background: var(--coral); color: #FFFFFF; }
+    .hero-card.slate { background: var(--surface-slate); color: var(--ink); }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .hero-card.dark .hero-top { color: #E4E4E7; }
+    .hero-card.coral .hero-top { color: #FFF5F2; }
+    .hero-card.slate .hero-top { color: #3F3F46; }
+
+    .hero-metric-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .hero-value {
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+    .hero-trend {
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .hero-card.dark .hero-trend.up { color: #4ADE80; }
+    .hero-card.dark .hero-trend.down { color: #FF5A36; }
+    .hero-card.coral .hero-trend { color: #FFE4DC; }
+    .hero-card.slate .hero-trend { color: #16A34A; }
+
+    .hero-sub { font-size: 12px; margin-top: 4px; }
+    .hero-card.dark .hero-sub { color: #9A9CA2; }
+    .hero-card.coral .hero-sub { color: rgba(255, 255, 255, 0.86); }
+    .hero-card.slate .hero-sub { color: #71717A; }
+
+    /* Pulsing Live Online Dot */
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22C55E;
+      display: inline-block;
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65);
+      animation: pulseGreen 1.8s infinite;
+    }
+    @keyframes pulseGreen {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65); }
+      70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    /* Dual Progress Bar inside Coral Hero Card */
+    .coral-bar-wrap {
+      display: flex;
+      height: 54px;
+      border-radius: 12px;
+      overflow: hidden;
+      gap: 4px;
+      margin-top: 14px;
+    }
+    .coral-bar-white {
+      background: #FFFFFF;
+      color: var(--ink);
+      display: flex;
+      align-items: flex-end;
+      padding: 6px 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      border-radius: 10px;
+    }
+    .coral-bar-dark {
+      background: var(--carbon);
+      color: #FFFFFF;
+      display: flex;
+      align-items: flex-end;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      border-radius: 10px;
+    }
+
+    /* Segmented Pill Tabs */
+    .time-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #F4F5F7;
+      border-radius: var(--radius-pill);
+      padding: 4px;
+      gap: 4px;
+    }
+    .time-tab {
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-pill);
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+    .time-tab.active {
+      background: var(--coral);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(255, 68, 25, 0.25);
+    }
+
+    /* Clean Bento Tables */
+    .bento-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .bento-table th {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-subtle);
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-light);
+      white-space: nowrap;
+    }
+    .bento-table td {
+      padding: 13px 12px;
+      border-bottom: 1px solid #F3F4F6;
+      vertical-align: middle;
+      font-size: 13.5px;
+    }
+    .bento-table tbody tr:last-child td { border-bottom: none; }
+    .bento-table tbody tr:hover { background-color: #FAFAFB; }
+
+    .item-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: #F4F5F7;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    /* Status Pills */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .status-ok { background: var(--ok-bg); color: var(--ok); }
+    .status-low { background: var(--warn-bg); color: var(--warn); }
+    .status-out { background: var(--bad-bg); color: var(--bad); }
+    .status-neutral { background: #F1F2F6; color: #52525B; }
+
+    .filter-chip {
+      border: 1px solid var(--border-light);
+      background: #fff;
+      color: var(--ink-muted);
+      border-radius: 99px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-chip.active {
+      background: var(--carbon);
+      border-color: var(--carbon);
+      color: #fff;
+    }
+
+    /* Tenant Selector List (Access Control) */
+    .tenant-select-item {
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 13px 14px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+      width: 100%;
+    }
+    .tenant-select-item:hover {
+      border-color: #D4D6DC;
+      background: #FAFAFB;
+    }
+    .tenant-select-item.selected {
+      border-color: var(--carbon);
+      background: var(--carbon);
+      color: #fff;
+    }
+    .tenant-select-item.selected .text-muted {
+      color: #A1A1AA !important;
+    }
+
+    /* Alerts Popover */
+    .alerts-popover {
+      position: absolute;
+      top: 52px;
+      right: 0;
+      width: 360px;
+      max-width: 92vw;
+      background: #fff;
+      border: 1px solid var(--border-light);
+      border-radius: 20px;
+      box-shadow: var(--shadow-float);
+      padding: 16px;
+      z-index: 1050;
+    }
+
+    /* Toast Banner */
+    .toast-banner {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--carbon);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 13.5px;
+      box-shadow: var(--shadow-float);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.22s ease;
+    }
+    .toast-banner.hidden {
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+    }
+
+    /* Auth Portal */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--bg-canvas);
+    }
+    .auth-bento {
+      width: 100%;
+      max-width: 1080px;
+      background: #fff;
+      border-radius: 28px;
+      border: 1px solid var(--border-light);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.05);
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      overflow: hidden;
+    }
+    .auth-showcase {
+      background: var(--carbon);
+      color: #fff;
+      padding: 42px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .role-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #F1F2F6;
+      border-radius: 16px;
+      padding: 5px;
+      gap: 6px;
+    }
+    .role-switch-btn {
+      border: none;
+      background: transparent;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.18s ease;
+    }
+    .role-switch-btn.active-biz {
+      background: var(--coral);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(255, 68, 25, 0.28);
+    }
+    .role-switch-btn.active-owner {
+      background: var(--carbon);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(28, 28, 30, 0.25);
+    }
+    .demo-store-card {
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: #FAFAFB;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+      width: 100%;
+    }
+    .demo-store-card:hover {
+      border-color: var(--coral);
+      background: #FFF6F4;
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 1199px) {
+      .bento-dashboard { grid-template-columns: 1fr; }
+      .bento-right-stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bento-right-stack > .export-wrap { grid-column: 1 / -1; }
+    }
+    @media (max-width: 991px) {
+      .workspace { grid-template-columns: 1fr; }
+      .icon-rail {
+        position: fixed;
+        bottom: 10px;
+        left: 10px;
+        right: 10px;
+        top: auto;
+        min-height: auto;
+        flex-direction: row;
+        justify-content: center;
+        z-index: 1040;
+      }
+      .rail-group {
+        flex-direction: row;
+        border-radius: 99px;
+        padding: 6px 10px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+      }
+      .rail-btn::after { display: none; }
+      .app-container { padding: 14px 14px 92px; }
+      .hero-kpis { grid-template-columns: 1fr; }
+      .auth-bento { grid-template-columns: 1fr; }
+      .auth-showcase { display: none; }
+      .header-search-wrap { display: none; }
+    }
+    @media (max-width: 640px) {
+      .bento-right-stack { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       IMPERSONATION / OWNER PREVIEW BANNER (WHEN TESTING A BUSINESS)
+       ========================================================= -->
+  <div id="owner-preview-banner" class="preview-banner d-none">
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge bg-danger">APP OWNER PREVIEW</span>
+      <span id="preview-banner-text">Testing restricted view as UrbanThread Retail</span>
+    </div>
+    <button class="btn btn-sm btn-coral py-1 px-3" onclick="returnToOwnerConsole()">← Return to App Owner Console</button>
+  </div>
+
+  <!-- =========================================================
+       1. SEPARATE AUTHENTICATION PORTAL (BUSINESS ACCESS vs APP OWNER)
+       ========================================================= -->
+  <div id="auth-screen" class="auth-wrapper d-none">
+    <div class="auth-bento">
+      <!-- Left Showcase Panel -->
+      <div class="auth-showcase">
+        <div class="d-flex align-items-center justify-content-between">
+          <div class="d-flex align-items-center gap-3">
+            <div class="brand-badge">R</div>
+            <div class="brand-text text-white">
+              <div>Retail Inventory</div>
+              <div class="small fw-normal opacity-75">StockWise IMS SaaS</div>
+            </div>
+          </div>
+          <span id="showcase-role-tag" class="badge rounded-pill px-3 py-2" style="background: rgba(255,68,25,0.22); color: #FF7A59;">
+            Business Access
+          </span>
+        </div>
+
+        <div id="showcase-copy" class="my-4">
+          <h1 class="h2 fw-bold mb-3" style="line-height: 1.2;">Run your store inventory with real-time precision.</h1>
+          <p style="color: #9A9CA2; line-height: 1.65;">
+            Built for retail shops, medical stores, pharmacies, warehouses, and small businesses. Manage stock, record purchases &amp; sales, and monitor shortages in real time.
+          </p>
+        </div>
+
+        <div class="row g-2">
+          <div class="col-6">
+            <div class="p-3 rounded-4" style="background: var(--coral); color: #fff;">
+              <div class="small opacity-75 fw-semibold" id="sc-card1-lbl">Active Tenants</div>
+              <div class="fs-4 fw-bold mt-1" id="sc-card1-val">3 Stores</div>
+              <div class="small opacity-75" id="sc-card1-sub">Retail · Pharma · Hub</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-3 rounded-4" style="background: #27272A; color: #fff;">
+              <div class="small text-secondary fw-semibold" id="sc-card2-lbl">Live Telemetry</div>
+              <div class="fs-4 fw-bold mt-1" id="sc-card2-val">Online</div>
+              <div class="small text-success" id="sc-card2-sub">● Real-time Sync</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Auth Forms Column -->
+      <div class="p-4 p-md-5 d-flex flex-column justify-content-center">
+        <!-- Segmented Mode Switcher: Business Access vs App Owner Access -->
+        <div class="role-switcher mb-3">
+          <button type="button" id="role-btn-business" class="role-switch-btn active-biz" onclick="setAuthTab('business')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Business Access
+          </button>
+          <button type="button" id="role-btn-owner" class="role-switch-btn" onclick="setAuthTab('owner')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            App Owner Access
+          </button>
+        </div>
+
+        <!-- Business Sub-Tabs (Sign In vs Register Business) -->
+        <div id="biz-subtabs" class="time-tabs mb-4" style="grid-template-columns: 1fr 1fr;">
+          <button type="button" id="subtab-biz-login" class="time-tab active" onclick="setBizAuthMode('login')">Sign In</button>
+          <button type="button" id="subtab-biz-register" class="time-tab" onclick="setBizAuthMode('register')">Register Business</button>
+        </div>
+
+        <!-- TAB A1: BUSINESS SIGN IN -->
+        <form id="panel-biz-login" onsubmit="handleBusinessLogin(event)">
+          <h4 class="mb-1">Business Store Sign In</h4>
+          <p class="text-muted small mb-3">Sign in to manage your catalog, stock, purchases, and sales.</p>
+
+          <div id="biz-login-error" class="alert alert-danger py-2 px-3 small rounded-3 d-none"></div>
+
+          <div class="mb-3">
+            <label class="field-label" for="biz-login-email">Business Email</label>
+            <input id="biz-login-email" type="email" class="form-control" value="owner@urbanthread.com" required>
+          </div>
+          <div class="mb-3">
+            <label class="field-label" for="biz-login-pass">Password</label>
+            <input id="biz-login-pass" type="password" class="form-control" value="demo123" required>
+            <div class="text-end mt-1">
+              <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold" style="color: var(--coral); font-size: 12px;" onclick="handleForgotPassword()">Forgot Password?</button>
+            </div>
+          </div>
+          <button type="submit" id="biz-login-btn" class="btn btn-coral w-100 py-2.5 mb-3">Sign In to Business Portal</button>
+
+          <div class="border-top pt-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="small fw-bold text-muted" id="demo-stores-heading">1-Click Demo Stores:</span>
+              <button type="button" class="btn btn-sm btn-ghost py-1 px-2.5" style="font-size:11.5px;" onclick="openCloudSetupModal()">☁️ Connect Free Cloud DB</button>
+            </div>
+            <div class="d-flex flex-column gap-2" id="demo-store-cards"></div>
+          </div>
+        </form>
+
+        <!-- TAB A2: REGISTER BUSINESS -->
+        <form id="panel-biz-register" class="d-none" onsubmit="handleBusinessRegister(event)">
+          <h4 class="mb-1">Register a Business</h4>
+          <p class="text-muted small mb-3">Create a new store workspace. Plan &amp; access are governed by App Owner settings.</p>
+
+          <div id="reg-disabled-notice" class="alert alert-warning py-2 px-3 small rounded-3 d-none">
+            Public business self-registration is currently disabled by the App Owner.
+          </div>
+
+          <div class="row g-2 mb-2">
+            <div class="col-6">
+              <label class="field-label" for="reg-owner">Full Name *</label>
+              <input id="reg-owner" type="text" class="form-control" placeholder="e.g. Aarav Patel" required>
+            </div>
+            <div class="col-6">
+              <label class="field-label" for="reg-store">Business / Store Name *</label>
+              <input id="reg-store" type="text" class="form-control" placeholder="e.g. MedPlus Care" required>
+            </div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-7">
+              <label class="field-label" for="reg-sector">Business Sector *</label>
+              <select id="reg-sector" class="form-select">
+                <option value="Retail Shop">Retail Shop</option>
+                <option value="Medical Store / Pharmacy">Medical Store / Pharmacy</option>
+                <option value="Warehouse">Warehouse</option>
+                <option value="Company">Company</option>
+                <option value="Small Business">Small Business</option>
+              </select>
+            </div>
+            <div class="col-5">
+              <label class="field-label" for="reg-curr">Currency</label>
+              <select id="reg-curr" class="form-select">
+                <option value="INR">INR (₹)</option>
+                <option value="USD">USD ($)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6">
+              <label class="field-label" for="reg-email">Email *</label>
+              <input id="reg-email" type="email" class="form-control" placeholder="owner@store.com" required>
+            </div>
+            <div class="col-6">
+              <label class="field-label" for="reg-pass">Password *</label>
+              <input id="reg-pass" type="password" class="form-control" placeholder="Create password" required>
+            </div>
+          </div>
+          <div class="form-check my-2">
+            <input class="form-check-input" type="checkbox" id="reg-seed" checked>
+            <label class="form-check-label small fw-semibold text-muted" for="reg-seed">
+              Pre-load sector starter inventory products
+            </label>
+          </div>
+          <button type="submit" id="reg-submit-btn" class="btn btn-coral w-100 py-2.5 mt-2">Create Business Workspace</button>
+        </form>
+
+        <!-- TAB B: DEDICATED APP OWNER / SUPER ADMIN LOGIN (NO PUBLIC REGISTRATION) -->
+        <form id="panel-owner-login" class="d-none" onsubmit="handleOwnerLogin(event)">
+          <div class="d-flex align-items-center justify-content-between mb-1">
+            <h4 class="mb-0">App Owner Control Plane</h4>
+            <span class="badge bg-dark">Restricted</span>
+          </div>
+          <p class="text-muted small mb-3">
+            Dedicated Super Admin authentication for live model usage telemetry, module access control, and subscription granting.
+          </p>
+
+          <div id="owner-login-error" class="alert alert-danger py-2 px-3 small rounded-3 d-none"></div>
+
+          <div class="mb-3">
+            <label class="field-label" for="owner-user">Owner Username or Email</label>
+            <input id="owner-user" type="text" class="form-control" placeholder="owner@stockwise.app" autocomplete="off" required>
+          </div>
+          <div class="mb-4">
+            <label class="field-label" for="owner-pass">Owner Password</label>
+            <input id="owner-pass" type="password" class="form-control" placeholder="Enter owner password" required>
+          </div>
+
+          <button type="submit" id="owner-login-btn" class="btn btn-carbon w-100 py-2.5 mb-3">Authenticate as App Owner</button>
+
+          <!-- One-Time Cloud Owner Initialization (Shown only in Cloud Mode when no owner exists yet) -->
+          <div id="owner-init-box" class="alert alert-light border rounded-4 p-3 mb-3 d-none">
+            <div class="fw-bold small mb-1">First-Time Cloud Setup</div>
+            <div class="text-muted small mb-2">No App Owner exists in your Cloud Firestore yet. Register your permanent secret Owner email &amp; password now.</div>
+            <button type="button" class="btn btn-sm btn-coral w-100" onclick="handleInitializeCloudOwner()">Initialize App Owner Account</button>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center">
+            <button type="button" id="fill-owner-demo-btn" class="btn btn-link btn-sm text-decoration-none text-muted fw-semibold p-0" onclick="fillOwnerCredentials()">
+              Fill Local Demo Credentials
+            </button>
+            <button type="button" class="btn btn-link btn-sm text-decoration-none fw-semibold p-0" style="color: var(--coral);" onclick="openCloudSetupModal()">
+              ☁️ Cloud Setup Guide
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       2. MAIN WORKSPACE SHELL (APP OWNER CONSOLE OR BUSINESS PORTAL)
+       ========================================================= -->
+  <div id="app-shell" class="app-container d-none">
+    <!-- Top Header Bar -->
+    <header class="top-bar">
+      <div class="brand-lockup" onclick="navigateDefault()">
+        <div class="brand-badge">R</div>
+        <div>
+          <div class="brand-text">Retail Inventory</div>
+          <div class="brand-sub">
+            <span id="hdr-role-badge" class="role-pill-badge business">Business</span>
+            <span id="hdr-entity-name">UrbanThread Retail</span>
+            <span id="hdr-plan-pill" class="plan-pill plan-pro d-none">PRO PLAN</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Cloud Sync Status Pill -->
+        <button type="button" id="cloud-status-pill" class="cloud-pill local" onclick="openCloudSetupModal()" title="Click for Cloud Setup & Security Rules">
+          <span id="cloud-status-dot" style="width:8px;height:8px;border-radius:50%;background:#EA580C;display:inline-block;"></span>
+          <span id="cloud-status-text">Local Preview</span>
+        </button>
+
+        <!-- Global Search -->
+        <div class="header-search-wrap">
+          <svg class="header-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="global-search" type="text" class="header-search-input" placeholder="Search..." onkeydown="if(event.key==='Enter') handleGlobalSearch(this.value)">
+        </div>
+
+        <!-- Currency Switcher -->
+        <div class="dropdown">
+          <button class="pill-control dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <span id="curr-flag">🇮🇳</span>
+            <span id="curr-code">INR</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-4 p-1">
+            <li><button class="dropdown-item rounded-3 fw-semibold" onclick="setCurrency('INR')">🇮🇳 INR (₹ Indian Rupee)</button></li>
+            <li><button class="dropdown-item rounded-3 fw-semibold" onclick="setCurrency('USD')">🇺🇸 USD ($ US Dollar)</button></li>
+          </ul>
+        </div>
+
+        <!-- Notification Bell -->
+        <div class="position-relative">
+          <button class="circle-btn" id="notif-btn" onclick="toggleNotifPopover()" title="Notifications">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+            </svg>
+            <span class="notif-badge" id="notif-count">0</span>
+          </button>
+          <div id="notif-popover" class="alerts-popover d-none">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-bold" id="notif-title">Alerts</span>
+              <button class="btn btn-sm btn-link text-decoration-none p-0 fw-bold" style="color: var(--coral);" onclick="toggleNotifPopover(); openNotifTarget()">View All →</button>
+            </div>
+            <div id="notif-list" class="small"></div>
+          </div>
+        </div>
+
+        <!-- User Avatar Menu -->
+        <div class="dropdown">
+          <div class="avatar-pill" data-bs-toggle="dropdown" aria-expanded="false">
+            <div class="avatar-circle" id="hdr-avatar">O</div>
+            <div class="d-none d-sm-block text-start" style="line-height: 1.15;">
+              <div class="fw-bold" style="font-size: 12.5px;" id="hdr-user-name">Owner</div>
+              <div class="text-muted" style="font-size: 10.5px;" id="hdr-user-sub">App Owner</div>
+            </div>
+          </div>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-4 p-2" style="min-width: 220px;">
+            <li><button class="dropdown-item rounded-3 fw-semibold py-2" onclick="navigate(isOwnerSession() ? 'owner-settings' : 'profile')">⚙️ Settings &amp; Profile</button></li>
+            <li><button class="dropdown-item rounded-3 fw-semibold py-2" onclick="switchRolePortal()">🔄 Switch Role / Login</button></li>
+            <li><hr class="dropdown-divider my-1"></li>
+            <li><button class="dropdown-item rounded-3 fw-semibold text-danger py-2" onclick="handleLogout()">🚪 Sign Out</button></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <!-- Workspace Grid -->
+    <div class="workspace">
+      <aside class="icon-rail" aria-label="Navigation">
+        <div class="rail-group" id="rail-primary"></div>
+        <div class="rail-group">
+          <button class="rail-btn" data-label="Switch Role" onclick="switchRolePortal()">
+            <svg viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+          </button>
+          <button class="rail-btn" data-label="Sign Out" onclick="handleLogout()">
+            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </aside>
+
+      <main id="main-view" class="min-w-0"></main>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODALS (GRANT SUBSCRIPTION, PROVISION BUSINESS, PRODUCT CRUD, CONFIRM)
+       ========================================================= -->
+  <!-- Grant Subscription Modal (App Owner) -->
+  <div class="modal fade" id="grantSubModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0" style="border-radius: 24px; box-shadow: var(--shadow-float);">
+        <div class="modal-header border-0 pb-0 pt-4 px-4">
+          <h5 class="modal-title fw-bold">Grant / Update Subscription</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body px-4 py-3">
+          <div class="mb-3">
+            <label class="field-label" for="gs-biz">Select Business</label>
+            <select id="gs-biz" class="form-select"></select>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="field-label" for="gs-tier">Subscription Tier</label>
+              <select id="gs-tier" class="form-select">
+                <option value="free">Free Starter (₹0/mo)</option>
+                <option value="pro">Pro Growth (₹1,999/mo)</option>
+                <option value="enterprise">Enterprise Unlimited (₹5,999/mo)</option>
+                <option value="vip">Custom VIP Grant</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="field-label" for="gs-duration">Duration</label>
+              <select id="gs-duration" class="form-select">
+                <option value="30">30 Days</option>
+                <option value="90">90 Days</option>
+                <option value="365">1 Year (365 Days)</option>
+                <option value="lifetime">Lifetime Complimentary</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="field-label" for="gs-billing">Billing Type</label>
+            <select id="gs-billing" class="form-select">
+              <option value="Paid">Paid Subscription (Counts toward MRR)</option>
+              <option value="Complimentary">Complimentary Grant (Free — Owner Override)</option>
+            </select>
+          </div>
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="gs-sync" checked>
+            <label class="form-check-label small fw-semibold" for="gs-sync">
+              Auto-sync module permissions &amp; quotas to plan tier
+            </label>
+          </div>
+          <div>
+            <label class="field-label" for="gs-note">Grant Reason / Note (Optional)</label>
+            <input id="gs-note" type="text" class="form-control" placeholder="e.g. Launch partner complimentary upgrade">
+          </div>
+        </div>
+        <div class="modal-footer border-0 pt-0 pb-4 px-4">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-coral" onclick="submitGrantSubscription()">Apply Subscription Grant</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Provision New Business Modal (App Owner) -->
+  <div class="modal fade" id="provisionBizModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0" style="border-radius: 24px; box-shadow: var(--shadow-float);">
+        <div class="modal-header border-0 pb-0 pt-4 px-4">
+          <h5 class="modal-title fw-bold">Provision New Business</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body px-4 py-3">
+          <div class="row g-2 mb-2">
+            <div class="col-6">
+              <label class="field-label" for="pb-owner">Owner Name *</label>
+              <input id="pb-owner" type="text" class="form-control" placeholder="Neha Kulkarni">
+            </div>
+            <div class="col-6">
+              <label class="field-label" for="pb-name">Business Name *</label>
+              <input id="pb-name" type="text" class="form-control" placeholder="Starlight Retail">
+            </div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6">
+              <label class="field-label" for="pb-sector">Sector</label>
+              <select id="pb-sector" class="form-select">
+                <option value="Retail Shop">Retail Shop</option>
+                <option value="Medical Store / Pharmacy">Medical Store / Pharmacy</option>
+                <option value="Warehouse">Warehouse</option>
+                <option value="Company">Company</option>
+                <option value="Small Business">Small Business</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="field-label" for="pb-plan">Initial Plan</label>
+              <select id="pb-plan" class="form-select">
+                <option value="free">Free Starter</option>
+                <option value="pro" selected>Pro Growth</option>
+                <option value="enterprise">Enterprise Unlimited</option>
+              </select>
+            </div>
+          </div>
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="field-label" for="pb-email">Login Email *</label>
+              <input id="pb-email" type="email" class="form-control" placeholder="owner@starlight.in">
+            </div>
+            <div class="col-6">
+              <label class="field-label" for="pb-pass">Password *</label>
+              <input id="pb-pass" type="text" class="form-control" value="demo123">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-0 pt-0 pb-4 px-4">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-carbon" onclick="submitProvisionBusiness()">Provision Business</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Product Modal (Business) -->
+  <div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0" style="border-radius: 24px; box-shadow: var(--shadow-float);">
+        <div class="modal-header border-0 pb-0 pt-4 px-4">
+          <h5 class="modal-title fw-bold" id="productModalTitle">Add Product</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body px-4 py-3">
+          <div class="row g-2">
+            <div class="col-8">
+              <label class="field-label" for="pm-name">Product Name *</label>
+              <input id="pm-name" type="text" class="form-control" placeholder="e.g. Paracetamol 500mg">
+            </div>
+            <div class="col-4">
+              <label class="field-label" for="pm-icon">Icon</label>
+              <select id="pm-icon" class="form-select">
+                <option value="👕">👕 Apparel</option>
+                <option value="🧥">🧥 Jacket</option>
+                <option value="👖">👖 Jeans</option>
+                <option value="💊">💊 Medicine</option>
+                <option value="🧴">🧴 Care</option>
+                <option value="🔌">🔌 Tech</option>
+                <option value="📦">📦 Box</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="field-label" for="pm-sku">SKU *</label>
+              <input id="pm-sku" type="text" class="form-control" placeholder="SKU-101">
+            </div>
+            <div class="col-6">
+              <label class="field-label" for="pm-cat">Category *</label>
+              <input id="pm-cat" type="text" class="form-control" placeholder="T-shirts">
+            </div>
+            <div class="col-4">
+              <label class="field-label" for="pm-cost">Old/Cost (₹) *</label>
+              <input id="pm-cost" type="number" min="0" step="0.01" class="form-control">
+            </div>
+            <div class="col-4">
+              <label class="field-label" for="pm-price">Sell Price (₹) *</label>
+              <input id="pm-price" type="number" min="0" step="0.01" class="form-control">
+            </div>
+            <div class="col-4">
+              <label class="field-label" for="pm-disc">Sale %</label>
+              <input id="pm-disc" type="number" min="0" max="90" value="0" class="form-control">
+            </div>
+            <div class="col-6">
+              <label class="field-label" for="pm-qty">Stock Qty *</label>
+              <input id="pm-qty" type="number" min="0" class="form-control">
+            </div>
+            <div class="col-6">
+              <label class="field-label" for="pm-reorder">Reorder Level *</label>
+              <input id="pm-reorder" type="number" min="0" value="15" class="form-control">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-0 pt-0 pb-4 px-4">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-coral" onclick="saveBusinessProduct()">Save Product</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (No browser confirm()) -->
+  <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0" style="border-radius: 22px; box-shadow: var(--shadow-float);">
+        <div class="modal-body p-4 text-center">
+          <h6 class="fw-bold mb-1" id="confirmTitle">Confirm Action</h6>
+          <p class="text-muted small mb-4" id="confirmText">Are you sure?</p>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-ghost w-50" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-coral w-50" id="confirmActionBtn">Confirm</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Deployment & Firebase Setup Guide Modal -->
+  <div class="modal fade" id="cloudSetupModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0" style="border-radius: 24px; box-shadow: var(--shadow-float);">
+        <div class="modal-header border-0 pb-0 pt-4 px-4">
+          <div>
+            <h5 class="modal-title fw-bold">Free Cloud Hosting &amp; Permanent Login Setup</h5>
+            <div class="text-muted small">Store user credentials and inventory permanently for free using Firebase Spark Plan.</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body px-4 py-3">
+          <div id="cloud-modal-status-banner" class="p-3 rounded-4 mb-3 d-flex align-items-center justify-content-between" style="background: #FFF7ED; border: 1px solid #FED7AA;">
+            <div>
+              <div class="fw-bold small" id="cloud-modal-status-title">Currently Running in Local Preview Mode</div>
+              <div class="text-muted" style="font-size: 12px;" id="cloud-modal-status-desc">Paste your free Firebase config into USER_FIREBASE_CONFIG at the top of the script to go live.</div>
+            </div>
+            <span class="badge bg-warning text-dark" id="cloud-modal-badge">LOCAL</span>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <div class="p-3 rounded-4 h-100" style="background: var(--bg-canvas);">
+                <div class="fw-bold small mb-2">1. Free Firebase Backend (5 mins)</div>
+                <ol class="small text-muted ps-3 mb-0" style="line-height: 1.65;">
+                  <li>Create a free project at <b>console.firebase.google.com</b> (Spark Plan).</li>
+                  <li>Enable <b>Authentication → Email/Password</b>.</li>
+                  <li>Enable <b>Firestore Database</b> (Start in production mode).</li>
+                  <li>Copy your Web App config into <code>USER_FIREBASE_CONFIG</code> in this HTML file.</li>
+                </ol>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="p-3 rounded-4 h-100" style="background: var(--bg-canvas);">
+                <div class="fw-bold small mb-2">2. Free Online Hosting (1 min)</div>
+                <ol class="small text-muted ps-3 mb-0" style="line-height: 1.65;">
+                  <li>Rename this file to <code>index.html</code>.</li>
+                  <li>Drag &amp; drop the folder onto <b>app.netlify.com/drop</b>, <b>Vercel</b>, or <b>GitHub Pages</b>.</li>
+                  <li>Open your live URL → <b>App Owner Access</b> → click <b>Initialize App Owner Account</b> to create your permanent owner login.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="field-label mb-0">Firestore Security Rules (Paste in Firebase Console → Firestore → Rules)</span>
+            <button type="button" class="btn btn-sm btn-carbon py-1 px-3" style="font-size: 12px;" onclick="copyFirestoreRules()">📋 Copy Rules</button>
+          </div>
+          <pre id="firestore-rules-code" class="p-3 rounded-4 small mb-0" style="background: #1C1C1E; color: #E4E4E7; font-size: 11.5px; overflow-x: auto;">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /artifacts/{appId}/public/data/{col}/{docId} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}</pre>
+        </div>
+        <div class="modal-footer border-0 pt-0 pb-4 px-4">
+          <button type="button" class="btn btn-coral" data-bs-dismiss="modal">Got It</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast-banner" class="toast-banner hidden" role="status">
+    <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--coral);"></span>
+    <span id="toast-msg">Ready</span>
+  </div>
+
+  <!-- Bootstrap 5.3.3 JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module">
+    /* =====================================================================
+       0. FREE CLOUD CONFIGURATION (PASTE YOUR FIREBASE SPARK CONFIG HERE)
+       ===================================================================== */
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      sendPasswordResetEmail,
+      onAuthStateChanged,
+      signInWithCustomToken,
+      signInAnonymously
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      collection,
+      getDocs,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // 👉 FOR FREE ONLINE HOSTING (Netlify / GitHub Pages / Vercel):
+    // Paste your Firebase Web App config from Firebase Console below:
+    const USER_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBZCaaW71bzTn_dPj6rN4rCRQQeM06Ocf4",
+      authDomain: "inventory-management-sys-fc7bb.firebaseapp.com",
+      projectId: "inventory-management-sys-fc7bb",
+      storageBucket: "inventory-management-sys-fc7bb.firebasestorage.app",
+      messagingSenderId: "813556264900",
+      appId: "1:813556264900:web:ecba2a51f3f9b2ba40fe91"
+    };
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'stockwise-ims-prod';
+
+    function resolveFirebaseConfig() {
+      if (USER_FIREBASE_CONFIG.apiKey && USER_FIREBASE_CONFIG.projectId) {
+        return USER_FIREBASE_CONFIG;
+      }
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+          const parsed = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+          if (parsed && parsed.apiKey) return parsed;
+        } catch (e) {
+          console.warn('Could not parse environment Firebase config:', e);
+        }
+      }
+      return null;
+    }
+
+    const activeFirebaseConfig = resolveFirebaseConfig();
+    let fbApp = null;
+    let fbAuth = null;
+    let fbDb = null;
+    let isCloudMode = false;
+    let cloudOwnerInitialized = false;
+    let unsubscribes = [];
+
+    if (activeFirebaseConfig) {
+      try {
+        fbApp = initializeApp(activeFirebaseConfig);
+        fbAuth = getAuth(fbApp);
+        fbDb = getFirestore(fbApp);
+        isCloudMode = true;
+      } catch (err) {
+        console.error('Firebase init failed, falling back to local mode:', err);
+        isCloudMode = false;
+      }
+    }
+
+    // Strict Firestore collection/doc path helpers (RULE 1)
+    const colRef = (name) => collection(fbDb, 'artifacts', appId, 'public', 'data', name);
+    const docRef = (name, id) => doc(fbDb, 'artifacts', appId, 'public', 'data', name, String(id));
+
+    /* =====================================================================
+       1. SAAS STATE MODEL, PLANS, & SEED DATA (stockwise_ims_saas_v3)
+       ===================================================================== */
+    const STORAGE_KEY = 'stockwise_ims_saas_v3';
+
+    const PLAN_CATALOG = {
+      free: {
+        id: 'free', name: 'Free Starter', priceINR: 0, pillClass: 'plan-free',
+        quotas: { maxProducts: 15, maxUsers: 2, maxMonthlyTxns: 50 },
+        permissions: { dashboard: true, products: true, stock: true, purchases: true, sales: true, reports: false, csvExport: false }
+      },
+      pro: {
+        id: 'pro', name: 'Pro Growth', priceINR: 1999, pillClass: 'plan-pro',
+        quotas: { maxProducts: 250, maxUsers: 10, maxMonthlyTxns: 1000 },
+        permissions: { dashboard: true, products: true, stock: true, purchases: true, sales: true, reports: true, csvExport: true }
+      },
+      enterprise: {
+        id: 'enterprise', name: 'Enterprise Unlimited', priceINR: 5999, pillClass: 'plan-enterprise',
+        quotas: { maxProducts: 9999, maxUsers: 100, maxMonthlyTxns: 99999 },
+        permissions: { dashboard: true, products: true, stock: true, purchases: true, sales: true, reports: true, csvExport: true }
+      },
+      vip: {
+        id: 'vip', name: 'Custom VIP Grant', priceINR: 0, pillClass: 'plan-vip',
+        quotas: { maxProducts: 9999, maxUsers: 50, maxMonthlyTxns: 99999 },
+        permissions: { dashboard: true, products: true, stock: true, purchases: true, sales: true, reports: true, csvExport: true }
+      }
+    };
+
+    const daysAgo = (n) => {
+      const d = new Date();
+      d.setDate(d.getDate() - n);
+      return d.toISOString().slice(0, 10);
+    };
+    const daysFromNow = (n) => {
+      const d = new Date();
+      d.setDate(d.getDate() + n);
+      return d.toISOString().slice(0, 10);
+    };
+
+    function daysRemaining(dateStr) {
+      if (!dateStr || dateStr === 'Lifetime') return 9999;
+      const diff = new Date(dateStr) - new Date();
+      return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+    }
+
+    function createStarterProducts(sector, startId) {
+      if (sector.includes('Pharmacy') || sector.includes('Medical')) {
+        return [
+          { id: startId, icon: '💊', name: 'Paracetamol 500mg Strip', sku: 'MED-101', category: 'Medicine', costPrice: 24, price: 35, discount: 5, qty: 180, reorder: 40, soldCount: 420 },
+          { id: startId + 1, icon: '🧴', name: 'Antiseptic Sanitizer 200ml', sku: 'MED-102', category: 'Hygiene', costPrice: 52, price: 85, discount: 10, qty: 14, reorder: 25, soldCount: 215 },
+          { id: startId + 2, icon: '💊', name: 'Vitamin C + Zinc Pack', sku: 'MED-103', category: 'Supplements', costPrice: 80, price: 140, discount: 5, qty: 75, reorder: 20, soldCount: 190 }
+        ];
+      }
+      if (sector.includes('Warehouse')) {
+        return [
+          { id: startId, icon: '📦', name: 'Heavy Duty Carton Box', sku: 'WH-301', category: 'Packaging', costPrice: 28, price: 50, discount: 5, qty: 540, reorder: 120, soldCount: 1280 },
+          { id: startId + 1, icon: '🔌', name: 'USB-C Braided Data Cable', sku: 'WH-302', category: 'Electronics', costPrice: 110, price: 240, discount: 10, qty: 12, reorder: 30, soldCount: 380 }
+        ];
+      }
+      return [
+        { id: startId, icon: '👕', name: 'Jacquemus Largo Tee', sku: 'APP-001', category: 'T-shirts', costPrice: 720, price: 1140, discount: 5, qty: 118, reorder: 25, soldCount: 294 },
+        { id: startId + 1, icon: '👕', name: 'Aries x Umbro Centenary', sku: 'APP-002', category: 'T-shirts', costPrice: 920, price: 1409, discount: 8, qty: 328, reorder: 40, soldCount: 294 },
+        { id: startId + 2, icon: '👖', name: 'There Was One Denim', sku: 'APP-003', category: 'Jeans', costPrice: 1950, price: 3110, discount: 15, qty: 118, reorder: 20, soldCount: 69 },
+        { id: startId + 3, icon: '🧥', name: 'Sleeved Knit Cardigan', sku: 'APP-004', category: 'Jackets', costPrice: 360, price: 550, discount: 5, qty: 26, reorder: 30, soldCount: 32 }
+      ];
+    }
+
+    function createSeedState() {
+      return {
+        session: null, // { role: 'owner'|'business', businessId?, previewingFromOwner? }
+        currency: 'INR',
+        nextId: 3000,
+        selectedBarIndex: 5,
+        sectorPeriod: 'All time',
+        owner: {
+          username: 'owner_root',
+          email: 'owner@stockwise.app',
+          password: 'Owner@2026!IMS',
+          displayName: 'Platform Owner'
+        },
+        platformSettings: {
+          allowPublicRegistration: true,
+          defaultSignupPlan: 'free' // 'free' | 'pro_trial'
+        },
+        businesses: [
+          {
+            id: 'biz-1',
+            name: 'UrbanThread Retail',
+            ownerName: 'Aarav Mehta',
+            email: 'owner@urbanthread.com',
+            password: 'demo123',
+            sector: 'Retail Shop',
+            accessStatus: 'Full Active', // 'Full Active' | 'Read-Only Mode' | 'Suspended'
+            onlineStatus: 'Online',
+            monthlyOps: 342,
+            subscription: {
+              planId: 'pro',
+              billingType: 'Paid',
+              validUntil: daysFromNow(245),
+              note: 'Annual Pro Growth Plan'
+            },
+            permissions: { ...PLAN_CATALOG.pro.permissions },
+            quotas: { ...PLAN_CATALOG.pro.quotas },
+            teamUsers: [
+              { id: 'u-1', name: 'Aarav Mehta', role: 'Store Owner', status: 'Online' },
+              { id: 'u-2', name: 'Riya Sharma', role: 'Store Manager', status: 'Online' },
+              { id: 'u-3', name: 'Dev Joshi', role: 'Cashier', status: 'Idle' },
+              { id: 'u-4', name: 'Sneha Patil', role: 'Inventory Clerk', status: 'Online' }
+            ],
+            products: createStarterProducts('Retail Shop', 101),
+            purchases: [
+              { id: 501, date: daysAgo(5), pid: 101, qty: 80, unitCost: 720, supplier: 'Vogue Apparel Wholesale' },
+              { id: 502, date: daysAgo(2), pid: 102, qty: 120, unitCost: 920, supplier: 'Metro Looms Ltd.' }
+            ],
+            sales: [
+              { id: 701, date: daysAgo(3), pid: 101, qty: 14, unitPrice: 1083, party: 'Walk-in Storefront', channel: 'Retail' },
+              { id: 702, date: daysAgo(1), pid: 102, qty: 18, unitPrice: 1296, party: 'Online Order #902', channel: 'Online' },
+              { id: 703, date: daysAgo(0), pid: 103, qty: 6, unitPrice: 2643, party: 'Studio Collective', channel: 'B2B' }
+            ],
+            adjustments: [
+              { id: 901, date: daysAgo(1), pid: 104, delta: -4, reason: 'Damaged', note: 'Display piece inspection' }
+            ]
+          },
+          {
+            id: 'biz-2',
+            name: 'Apollo Care Pharmacy',
+            ownerName: 'Dr. Priya Nair',
+            email: 'admin@apollocare.in',
+            password: 'demo123',
+            sector: 'Medical Store / Pharmacy',
+            accessStatus: 'Full Active',
+            onlineStatus: 'Online',
+            monthlyOps: 890,
+            subscription: {
+              planId: 'enterprise',
+              billingType: 'Paid',
+              validUntil: daysFromNow(312),
+              note: 'Enterprise Pharmacy Network'
+            },
+            permissions: { ...PLAN_CATALOG.enterprise.permissions },
+            quotas: { ...PLAN_CATALOG.enterprise.quotas },
+            teamUsers: [
+              { id: 'u-5', name: 'Dr. Priya Nair', role: 'Chief Pharmacist', status: 'Online' },
+              { id: 'u-6', name: 'Karan Verma', role: 'Dispensing Pharmacist', status: 'Online' },
+              { id: 'u-7', name: 'Ananya Rao', role: 'Billing Desk', status: 'Online' },
+              { id: 'u-8', name: 'Suresh Iyer', role: 'Stock Auditor', status: 'Offline' },
+              { id: 'u-9', name: 'Meera Menon', role: 'Procurement Lead', status: 'Online' }
+            ],
+            products: createStarterProducts('Pharmacy', 201),
+            purchases: [
+              { id: 511, date: daysAgo(3), pid: 201, qty: 200, unitCost: 24, supplier: 'MediSupply Pharma Co.' }
+            ],
+            sales: [
+              { id: 711, date: daysAgo(2), pid: 201, qty: 45, unitPrice: 33.25, party: 'City Care Clinic', channel: 'B2B' },
+              { id: 712, date: daysAgo(0), pid: 203, qty: 20, unitPrice: 133, party: 'Walk-in Patient', channel: 'Retail' }
+            ],
+            adjustments: []
+          },
+          {
+            id: 'biz-3',
+            name: 'Apex Central Warehouse',
+            ownerName: 'Kabir Deshpande',
+            email: 'ops@apexwarehouse.com',
+            password: 'demo123',
+            sector: 'Warehouse',
+            accessStatus: 'Full Active',
+            onlineStatus: 'Idle',
+            monthlyOps: 118,
+            subscription: {
+              planId: 'free',
+              billingType: 'Complimentary',
+              validUntil: daysFromNow(9), // Expiring soon for Owner notification bell!
+              note: 'Free Starter Tier'
+            },
+            permissions: { ...PLAN_CATALOG.free.permissions },
+            quotas: { ...PLAN_CATALOG.free.quotas },
+            teamUsers: [
+              { id: 'u-10', name: 'Kabir Deshpande', role: 'Warehouse Ops', status: 'Idle' },
+              { id: 'u-11', name: 'Vikram Singh', role: 'Forklift Supervisor', status: 'Offline' }
+            ],
+            products: createStarterProducts('Warehouse', 301),
+            purchases: [
+              { id: 521, date: daysAgo(4), pid: 301, qty: 500, unitCost: 28, supplier: 'PackRight Industries' }
+            ],
+            sales: [
+              { id: 721, date: daysAgo(1), pid: 301, qty: 180, unitPrice: 47.5, party: 'QuickShip Logistics', channel: 'B2B' }
+            ],
+            adjustments: []
+          }
+        ],
+        grantHistory: [
+          { id: 1, date: daysAgo(14), businessName: 'Apollo Care Pharmacy', planName: 'Enterprise Unlimited', billingType: 'Paid', duration: '1 Year', note: 'Annual renewal' },
+          { id: 2, date: daysAgo(8), businessName: 'UrbanThread Retail', planName: 'Pro Growth', billingType: 'Paid', duration: '1 Year', note: 'Upgraded from Free' }
+        ],
+        auditLogs: [
+          { id: 1, time: 'Today, 16:40', actor: 'owner_root', category: 'Subscription', action: 'Verified Enterprise plan for Apollo Care Pharmacy' },
+          { id: 2, time: 'Today, 15:15', actor: 'owner@urbanthread.com', category: 'Inventory', action: 'Recorded B2B sale of 6 units (There Was One Denim)' },
+          { id: 3, time: 'Yesterday', actor: 'owner_root', category: 'Access Control', action: 'Applied Free Starter module restrictions to Apex Central Warehouse' }
+        ],
+        monthlyAdoption: [
+          { month: 'Jan', active: 42, signups: 8, upgrades: 3 },
+          { month: 'Feb', active: 48, signups: 11, upgrades: 4 },
+          { month: 'Mar', active: 56, signups: 14, upgrades: 6 },
+          { month: 'Apr', active: 61, signups: 12, upgrades: 5 },
+          { month: 'May', active: 68, signups: 16, upgrades: 7 },
+          { month: 'Jun', active: 74, signups: 19, upgrades: 9 },
+          { month: 'Jul', active: 79, signups: 15, upgrades: 6 },
+          { month: 'Aug', active: 85, signups: 18, upgrades: 8 },
+          { month: 'Sep', active: 82, signups: 13, upgrades: 5 },
+          { month: 'Oct', active: 92, signups: 22, upgrades: 11 },
+          { month: 'Nov', active: 98, signups: 24, upgrades: 12 },
+          { month: 'Dec', active: 106, signups: 28, upgrades: 14 }
+        ]
+      };
+    }
+
+    let state;
+    try {
+      state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || createSeedState();
+    } catch {
+      state = createSeedState();
+    }
+
+    function persist() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('localStorage error:', e);
+      }
+      if (isCloudMode && fbAuth?.currentUser) {
+        syncStateToCloud().catch((err) => console.warn('Cloud sync warning:', err));
+      }
+      refreshNotifications();
+    }
+
+    async function syncStateToCloud() {
+      if (!isCloudMode || !fbDb || !fbAuth?.currentUser) return;
+      try {
+        // Persist platform config
+        await setDoc(docRef('platform', 'config'), {
+          ownerEmail: state.owner.email,
+          ownerUsername: state.owner.username,
+          platformSettings: state.platformSettings,
+          currency: state.currency,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+
+        // Persist businesses
+        for (const b of state.businesses) {
+          await setDoc(docRef('businesses', b.id), b, { merge: true });
+        }
+
+        // Persist recent grant history & audit logs
+        await setDoc(docRef('platform', 'logs'), {
+          grantHistory: state.grantHistory.slice(0, 40),
+          auditLogs: state.auditLogs.slice(0, 60)
+        }, { merge: true });
+      } catch (err) {
+        console.warn('Firestore write skipped/failed:', err.message);
+      }
+    }
+
+    function clearCloudListeners() {
+      unsubscribes.forEach((fn) => { try { fn(); } catch {} });
+      unsubscribes = [];
+    }
+
+    function startCloudListeners() {
+      if (!isCloudMode || !fbDb || !fbAuth?.currentUser) return;
+      clearCloudListeners();
+
+      // Listen to businesses collection in real time
+      const u1 = onSnapshot(colRef('businesses'), (snap) => {
+        if (!snap.empty) {
+          const loaded = [];
+          snap.forEach((d) => loaded.push(d.data()));
+          if (loaded.length > 0) {
+            state.businesses = loaded;
+            if (state.session) {
+              buildRail();
+              refreshNotifications();
+              renderCurrentView();
+            }
+          }
+        }
+      }, (err) => console.warn('Businesses listener error:', err.message));
+
+      // Listen to platform config & logs
+      const u2 = onSnapshot(docRef('platform', 'config'), (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.platformSettings) state.platformSettings = data.platformSettings;
+          if (data.ownerEmail) cloudOwnerInitialized = true;
+        } else {
+          cloudOwnerInitialized = false;
+        }
+        updateOwnerInitUI();
+      }, (err) => console.warn('Platform config listener error:', err.message));
+
+      const u3 = onSnapshot(docRef('platform', 'logs'), (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          if (Array.isArray(data.grantHistory)) state.grantHistory = data.grantHistory;
+          if (Array.isArray(data.auditLogs)) state.auditLogs = data.auditLogs;
+        }
+      }, (err) => console.warn('Platform logs listener error:', err.message));
+
+      unsubscribes.push(u1, u2, u3);
+    }
+
+    function addAuditLog(actor, category, action) {
+      const now = new Date();
+      const timeStr = 'Today, ' + now.toTimeString().slice(0, 5);
+      state.auditLogs.unshift({ id: state.nextId++, time: timeStr, actor, category, action });
+      if (state.auditLogs.length > 60) state.auditLogs.pop();
+    }
+
+    /* =====================================================================
+       2. HELPERS & FORMATTING
+       ===================================================================== */
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+
+    const isOwnerSession = () => state.session?.role === 'owner';
+    const getActiveBusiness = () => state.businesses.find((b) => b.id === state.session?.businessId) || null;
+
+    function formatMoney(valINR) {
+      const n = Number(valINR) || 0;
+      if (state.currency === 'USD') return '$' + (n / 83.5).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function formatCompactMoney(valINR) {
+      const n = Number(valINR) || 0;
+      if (state.currency === 'USD') return '$' + Math.round(n / 83.5).toLocaleString('en-US');
+      return '₹' + Math.round(n).toLocaleString('en-IN');
+    }
+
+    function setCurrency(curr) {
+      state.currency = curr;
+      $('#curr-flag').textContent = curr === 'USD' ? '🇺🇸' : '🇮🇳';
+      $('#curr-code').textContent = curr;
+      persist();
+      renderCurrentView();
+      showToast(`Currency switched to ${curr}`);
+    }
+
+    function getStockStatus(p) {
+      if (p.qty <= 0) return { key: 'out', label: 'Out of stock', cls: 'status-out' };
+      if (p.qty <= p.reorder) return { key: 'low', label: 'Low stock', cls: 'status-low' };
+      return { key: 'ok', label: 'In stock', cls: 'status-ok' };
+    }
+
+    function showToast(msg) {
+      const el = $('#toast-banner');
+      $('#toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function downloadCSV(content, filename) {
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    /* =====================================================================
+       3. AUTHENTICATION CONTROLLERS (BUSINESS ACCESS vs APP OWNER + CLOUD AUTH)
+       ===================================================================== */
+    let authTab = 'business'; // 'business' | 'owner'
+    let bizAuthMode = 'login'; // 'login' | 'register'
+
+    function updateCloudUI() {
+      const pill = $('#cloud-status-pill');
+      const dot = $('#cloud-status-dot');
+      const txt = $('#cloud-status-text');
+      if (pill && dot && txt) {
+        if (isCloudMode) {
+          pill.className = 'cloud-pill live';
+          dot.style.background = '#10B981';
+          txt.textContent = 'Cloud Live';
+        } else {
+          pill.className = 'cloud-pill local';
+          dot.style.background = '#EA580C';
+          txt.textContent = 'Local Preview';
+        }
+      }
+      const banner = $('#cloud-modal-status-banner');
+      if (banner) {
+        if (isCloudMode) {
+          banner.style.background = '#ECFDF5';
+          banner.style.borderColor = '#A7F3D0';
+          $('#cloud-modal-status-title').textContent = 'Firebase Cloud Auth & Firestore Connected';
+          $('#cloud-modal-status-desc').textContent = `Project: ${activeFirebaseConfig?.projectId || 'Connected'} — Credentials & data sync permanently.`;
+          $('#cloud-modal-badge').className = 'badge bg-success';
+          $('#cloud-modal-badge').textContent = 'CLOUD LIVE';
+        } else {
+          banner.style.background = '#FFF7ED';
+          banner.style.borderColor = '#FED7AA';
+          $('#cloud-modal-status-title').textContent = 'Currently Running in Local Preview Mode';
+          $('#cloud-modal-status-desc').textContent = 'Paste your free Firebase config into USER_FIREBASE_CONFIG at the top of the script to go live.';
+          $('#cloud-modal-badge').className = 'badge bg-warning text-dark';
+          $('#cloud-modal-badge').textContent = 'LOCAL';
+        }
+      }
+      updateOwnerInitUI();
+    }
+
+    function updateOwnerInitUI() {
+      const initBox = $('#owner-init-box');
+      const fillBtn = $('#fill-owner-demo-btn');
+      if (initBox) {
+        initBox.classList.toggle('d-none', !(isCloudMode && !cloudOwnerInitialized));
+      }
+      if (fillBtn) {
+        fillBtn.classList.toggle('d-none', isCloudMode);
+      }
+    }
+
+    function openCloudSetupModal() {
+      updateCloudUI();
+      bootstrap.Modal.getOrCreateInstance($('#cloudSetupModal')).show();
+    }
+
+    function copyFirestoreRules() {
+      const text = $('#firestore-rules-code').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Firestore Security Rules copied to clipboard');
+      } catch {
+        showToast('Select and copy the rules manually');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function setAuthTab(tab) {
+      authTab = tab;
+      const isBiz = tab === 'business';
+      $('#role-btn-business').className = `role-switch-btn ${isBiz ? 'active-biz' : ''}`;
+      $('#role-btn-owner').className = `role-switch-btn ${!isBiz ? 'active-owner' : ''}`;
+      $('#biz-subtabs').classList.toggle('d-none', !isBiz);
+
+      $('#panel-biz-login').classList.toggle('d-none', !(isBiz && bizAuthMode === 'login'));
+      $('#panel-biz-register').classList.toggle('d-none', !(isBiz && bizAuthMode === 'register'));
+      $('#panel-owner-login').classList.toggle('d-none', isBiz);
+
+      $('#biz-login-error').classList.add('d-none');
+      $('#owner-login-error').classList.add('d-none');
+
+      if (isBiz) {
+        $('#showcase-role-tag').textContent = 'Business Access';
+        $('#showcase-role-tag').style.background = 'rgba(255,68,25,0.22)';
+        $('#showcase-role-tag').style.color = '#FF7A59';
+        $('#showcase-copy').innerHTML = `
+          <h1 class="h2 fw-bold mb-3" style="line-height: 1.2;">Run your store inventory with real-time precision.</h1>
+          <p style="color: #9A9CA2; line-height: 1.65;">Built for retail shops, medical stores, pharmacies, warehouses, and small businesses. Manage stock, purchases, and sales effortlessly.</p>
+        `;
+      } else {
+        $('#showcase-role-tag').textContent = 'App Owner Console';
+        $('#showcase-role-tag').style.background = 'rgba(255,255,255,0.16)';
+        $('#showcase-role-tag').style.color = '#FFFFFF';
+        $('#showcase-copy').innerHTML = `
+          <h1 class="h2 fw-bold mb-3" style="line-height: 1.2;">SaaS Control Plane for Access, Telemetry &amp; Subscriptions.</h1>
+          <p style="color: #9A9CA2; line-height: 1.65;">Monitor live model usage, see how many people are actively using the platform, toggle granular module permissions per tenant, and grant custom subscriptions.</p>
+        `;
+      }
+      renderDemoStoreCards();
+      updateOwnerInitUI();
+    }
+
+    function setBizAuthMode(mode) {
+      bizAuthMode = mode;
+      const isLogin = mode === 'login';
+      $('#subtab-biz-login').classList.toggle('active', isLogin);
+      $('#subtab-biz-register').classList.toggle('active', !isLogin);
+      $('#panel-biz-login').classList.toggle('d-none', !isLogin);
+      $('#panel-biz-register').classList.toggle('d-none', isLogin);
+
+      const disabled = !state.platformSettings.allowPublicRegistration;
+      $('#reg-disabled-notice').classList.toggle('d-none', !disabled);
+      $('#reg-submit-btn').disabled = disabled;
+    }
+
+    function renderDemoStoreCards() {
+      const container = $('#demo-store-cards');
+      if (!container) return;
+      if (isCloudMode) {
+        $('#demo-stores-heading').textContent = 'Cloud Mode Active:';
+        container.innerHTML = `<div class="small text-muted">Register a new business account or sign in with your permanent cloud credentials above.</div>`;
+        return;
+      }
+      $('#demo-stores-heading').textContent = '1-Click Demo Stores:';
+      container.innerHTML = state.businesses.slice(0, 3).map((b) => {
+        const plan = PLAN_CATALOG[b.subscription.planId] || PLAN_CATALOG.free;
+        return `
+          <button type="button" class="demo-store-card" onclick="loginBusinessDirect('${b.id}')">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-bold small">${esc(b.name)}</div>
+                <div class="text-muted" style="font-size:11.5px;">${esc(b.sector)} · ${esc(b.email)}</div>
+              </div>
+              <span class="plan-pill ${plan.pillClass}">${esc(plan.name.split(' ')[0])}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    async function handleBusinessLogin(e) {
+      e.preventDefault();
+      const email = $('#biz-login-email').value.trim().toLowerCase();
+      const pass = $('#biz-login-pass').value;
+      const errEl = $('#biz-login-error');
+      errEl.classList.add('d-none');
+
+      if (isCloudMode && fbAuth) {
+        try {
+          const cred = await signInWithEmailAndPassword(fbAuth, email, pass);
+          const uSnap = await getDoc(docRef('users', cred.user.uid));
+          if (!uSnap.exists()) {
+            errEl.textContent = 'Account profile not found in Cloud Firestore.';
+            errEl.classList.remove('d-none');
+            return;
+          }
+          const profile = uSnap.data();
+          if (profile.role === 'owner') {
+            state.session = { role: 'owner', uid: cred.user.uid };
+            currentRoute = 'owner-overview';
+            startCloudListeners();
+            bootApp();
+            showToast('Signed in as Cloud App Owner');
+            return;
+          }
+          const bSnap = await getDoc(docRef('businesses', profile.businessId));
+          if (bSnap.exists()) {
+            const bizData = bSnap.data();
+            if (bizData.accessStatus === 'Suspended') {
+              await signOut(fbAuth);
+              errEl.textContent = 'Account Suspended by App Owner.';
+              errEl.classList.remove('d-none');
+              return;
+            }
+            const idx = state.businesses.findIndex((b) => b.id === bizData.id);
+            if (idx >= 0) state.businesses[idx] = bizData;
+            else state.businesses.push(bizData);
+          }
+          state.session = { role: 'business', businessId: profile.businessId, uid: cred.user.uid, previewingFromOwner: false };
+          currentRoute = 'dashboard';
+          startCloudListeners();
+          bootApp();
+          showToast('Signed in via Firebase Cloud Auth');
+          return;
+        } catch (err) {
+          errEl.textContent = err.message.replace('Firebase: ', '');
+          errEl.classList.remove('d-none');
+          return;
+        }
+      }
+
+      const biz = state.businesses.find((b) => b.email.toLowerCase() === email && b.password === pass);
+      if (!biz) {
+        errEl.textContent = 'Invalid business email or password.';
+        errEl.classList.remove('d-none');
+        return;
+      }
+      if (biz.accessStatus === 'Suspended') {
+        errEl.textContent = 'Account Suspended by App Owner. Please contact platform support.';
+        errEl.classList.remove('d-none');
+        return;
+      }
+      loginBusinessDirect(biz.id);
+    }
+
+    async function handleForgotPassword() {
+      const email = $('#biz-login-email').value.trim();
+      if (!email) return showToast('Enter your business email first');
+      if (!isCloudMode || !fbAuth) {
+        showToast('Connect Firebase Cloud DB to send real password reset emails.');
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(fbAuth, email);
+        showToast(`Password reset email sent to ${email}`);
+      } catch (err) {
+        showToast(err.message.replace('Firebase: ', ''));
+      }
+    }
+
+    function loginBusinessDirect(bizId) {
+      const biz = state.businesses.find((b) => b.id === bizId);
+      if (!biz) return;
+      if (biz.accessStatus === 'Suspended') {
+        const errEl = $('#biz-login-error');
+        errEl.textContent = 'Account Suspended by App Owner. Please contact platform support.';
+        errEl.classList.remove('d-none');
+        return;
+      }
+      biz.onlineStatus = 'Online';
+      state.session = { role: 'business', businessId: biz.id, previewingFromOwner: false };
+      currentRoute = 'dashboard';
+      addAuditLog(biz.email, 'Auth', `Signed into business workspace "${biz.name}"`);
+      persist();
+      bootApp();
+      showToast(`Welcome back, ${biz.ownerName}`);
+    }
+
+    async function handleBusinessRegister(e) {
+      e.preventDefault();
+      if (!state.platformSettings.allowPublicRegistration) {
+        showToast('Public registration is disabled by App Owner');
+        return;
+      }
+      const ownerName = $('#reg-owner').value.trim();
+      const name = $('#reg-store').value.trim();
+      const sector = $('#reg-sector').value;
+      const curr = $('#reg-curr').value;
+      const email = $('#reg-email').value.trim();
+      const password = $('#reg-pass').value;
+      const seedStarter = $('#reg-seed').checked;
+
+      if (password.length < 6) {
+        showToast('Password must be at least 6 characters');
+        return;
+      }
+
+      const defaultPlanKey = state.platformSettings.defaultSignupPlan === 'pro_trial' ? 'pro' : 'free';
+      const planCfg = PLAN_CATALOG[defaultPlanKey];
+      const newId = 'biz-' + Date.now();
+      const starter = seedStarter ? createStarterProducts(sector, Date.now() % 10000) : [];
+
+      const newBiz = {
+        id: newId,
+        name,
+        ownerName,
+        email,
+        password: isCloudMode ? 'CLOUD_AUTH_MANAGED' : password,
+        sector,
+        accessStatus: 'Full Active',
+        onlineStatus: 'Online',
+        monthlyOps: 1,
+        subscription: {
+          planId: defaultPlanKey,
+          billingType: 'Complimentary',
+          validUntil: defaultPlanKey === 'pro' ? daysFromNow(14) : daysFromNow(365),
+          note: defaultPlanKey === 'pro' ? '14-Day Pro Trial (Auto-assigned)' : 'Free Starter Plan'
+        },
+        permissions: { ...planCfg.permissions },
+        quotas: { ...planCfg.quotas },
+        teamUsers: [{ id: 'u-' + Date.now(), name: ownerName, role: 'Business Owner', status: 'Online' }],
+        products: starter,
+        purchases: [],
+        sales: [],
+        adjustments: []
+      };
+
+      if (isCloudMode && fbAuth) {
+        try {
+          const cred = await createUserWithEmailAndPassword(fbAuth, email, password);
+          await setDoc(docRef('users', cred.user.uid), {
+            uid: cred.user.uid,
+            role: 'business',
+            businessId: newId,
+            name: ownerName,
+            email,
+            createdAt: new Date().toISOString(),
+            lastActiveAt: new Date().toISOString()
+          });
+          await setDoc(docRef('businesses', newId), newBiz);
+          state.businesses.push(newBiz);
+          state.currency = curr;
+          state.session = { role: 'business', businessId: newId, uid: cred.user.uid, previewingFromOwner: false };
+          currentRoute = 'dashboard';
+          addAuditLog(email, 'Registration', `Registered cloud business "${name}" (${planCfg.name})`);
+          persist();
+          startCloudListeners();
+          bootApp();
+          showToast(`Cloud workspace "${name}" created permanently!`);
+          return;
+        } catch (err) {
+          showToast(err.message.replace('Firebase: ', ''));
+          return;
+        }
+      }
+
+      if (state.businesses.some((b) => b.email.toLowerCase() === email.toLowerCase())) {
+        showToast('A business with this email already exists');
+        return;
+      }
+
+      state.businesses.push(newBiz);
+      state.currency = curr;
+      state.session = { role: 'business', businessId: newId, previewingFromOwner: false };
+      currentRoute = 'dashboard';
+      addAuditLog(email, 'Registration', `Registered new business "${name}" (${planCfg.name})`);
+      persist();
+      bootApp();
+      showToast(`Welcome! ${name} created on ${planCfg.name}`);
+    }
+
+    function fillOwnerCredentials() {
+      $('#owner-user').value = state.owner.username;
+      $('#owner-pass').value = state.owner.password;
+      $('#owner-login-error').classList.add('d-none');
+    }
+
+    async function handleInitializeCloudOwner() {
+      const email = $('#owner-user').value.trim();
+      const pass = $('#owner-pass').value;
+      const errEl = $('#owner-login-error');
+      errEl.classList.add('d-none');
+
+      if (!email.includes('@') || pass.length < 6) {
+        errEl.textContent = 'Enter a valid email and a password of at least 6 characters to initialize the Cloud App Owner.';
+        errEl.classList.remove('d-none');
+        return;
+      }
+
+      try {
+        const cred = await createUserWithEmailAndPassword(fbAuth, email, pass);
+        await setDoc(docRef('users', cred.user.uid), {
+          uid: cred.user.uid,
+          role: 'owner',
+          name: 'Platform Owner',
+          email,
+          createdAt: new Date().toISOString()
+        });
+        await setDoc(docRef('platform', 'config'), {
+          ownerEmail: email,
+          ownerUsername: email.split('@')[0],
+          platformSettings: state.platformSettings,
+          initializedAt: new Date().toISOString()
+        }, { merge: true });
+
+        cloudOwnerInitialized = true;
+        state.owner.email = email;
+        state.owner.username = email.split('@')[0];
+        state.session = { role: 'owner', uid: cred.user.uid };
+        currentRoute = 'owner-overview';
+        addAuditLog(email, 'Auth', 'Initialized permanent Cloud App Owner account');
+        persist();
+        startCloudListeners();
+        bootApp();
+        showToast('Permanent Cloud App Owner account created!');
+      } catch (err) {
+        errEl.textContent = err.message.replace('Firebase: ', '');
+        errEl.classList.remove('d-none');
+      }
+    }
+
+    async function handleOwnerLogin(e) {
+      e.preventDefault();
+      const user = $('#owner-user').value.trim();
+      const pass = $('#owner-pass').value;
+      const errEl = $('#owner-login-error');
+      errEl.classList.add('d-none');
+
+      if (isCloudMode && fbAuth) {
+        try {
+          const cred = await signInWithEmailAndPassword(fbAuth, user, pass);
+          const uSnap = await getDoc(docRef('users', cred.user.uid));
+          if (!uSnap.exists() || uSnap.data().role !== 'owner') {
+            await signOut(fbAuth);
+            errEl.textContent = 'Access denied: This account does not have App Owner privileges.';
+            errEl.classList.remove('d-none');
+            return;
+          }
+          state.owner.email = user;
+          state.session = { role: 'owner', uid: cred.user.uid };
+          currentRoute = 'owner-overview';
+          addAuditLog(user, 'Auth', 'Authenticated into Cloud App Owner Control Plane');
+          startCloudListeners();
+          bootApp();
+          showToast('Cloud App Owner Control Plane unlocked');
+          return;
+        } catch (err) {
+          errEl.textContent = err.message.replace('Firebase: ', '');
+          errEl.classList.remove('d-none');
+          return;
+        }
+      }
+
+      const validUser = user === state.owner.username || user.toLowerCase() === state.owner.email.toLowerCase();
+      const validPass = pass === state.owner.password;
+
+      if (!validUser || !validPass) {
+        errEl.textContent = 'Access denied: Invalid App Owner username or password.';
+        errEl.classList.remove('d-none');
+        return;
+      }
+
+      state.session = { role: 'owner' };
+      currentRoute = 'owner-overview';
+      addAuditLog(state.owner.username, 'Auth', 'Authenticated into App Owner Control Plane');
+      persist();
+      bootApp();
+      showToast('App Owner Control Plane unlocked');
+    }
+
+    function previewAsBusiness(bizId) {
+      const biz = state.businesses.find((b) => b.id === bizId);
+      if (!biz) return;
+      state.session = { role: 'business', businessId: biz.id, previewingFromOwner: true };
+      currentRoute = 'dashboard';
+      persist();
+      bootApp();
+      showToast(`Previewing UI as ${biz.name}`);
+    }
+
+    function returnToOwnerConsole() {
+      state.session = { role: 'owner' };
+      currentRoute = 'owner-access';
+      persist();
+      bootApp();
+      showToast('Returned to App Owner Console');
+    }
+
+    function switchRolePortal() {
+      const next = isOwnerSession() ? 'business' : 'owner';
+      clearCloudListeners();
+      state.session = null;
+      persist();
+      authTab = next;
+      bootApp();
+      showToast(`Switched to ${next === 'owner' ? 'App Owner' : 'Business'} login`);
+    }
+
+    async function handleLogout() {
+      clearCloudListeners();
+      if (isCloudMode && fbAuth && fbAuth.currentUser) {
+        try { await signOut(fbAuth); } catch {}
+      }
+      state.session = null;
+      persist();
+      bootApp();
+      showToast('Signed out safely');
+    }
+
+    /* =====================================================================
+       4. NAVIGATION RAIL & NOTIFICATIONS
+       ===================================================================== */
+    let currentRoute = 'owner-overview';
+    let selectedTenantId = 'biz-1';
+
+    const OWNER_NAV = [
+      { id: 'owner-overview', label: 'Platform Overview & Telemetry', icon: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>' },
+      { id: 'owner-access', label: 'Access Control & Permissions', icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>' },
+      { id: 'owner-subscriptions', label: 'Subscription Granting & Plans', icon: '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>' },
+      { id: 'owner-tenants', label: 'Tenants & Users Directory', icon: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>' },
+      { id: 'owner-audit', label: 'Audit & Activity Monitor', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>' },
+      { id: 'owner-settings', label: 'Owner Settings & Security', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>' }
+    ];
+
+    const BIZ_NAV = [
+      { id: 'dashboard', perm: 'dashboard', label: 'Dashboard', icon: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>' },
+      { id: 'products', perm: 'products', label: 'Product Management', icon: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>' },
+      { id: 'stock', perm: 'stock', label: 'Stock Management', icon: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>' },
+      { id: 'purchases', perm: 'purchases', label: 'Purchase Management', icon: '<path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>' },
+      { id: 'sales', perm: 'sales', label: 'Sales Management', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>' },
+      { id: 'reports', perm: 'reports', label: 'Reports & Analytics', icon: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>' },
+      { id: 'profile', perm: null, label: 'Profile & Plan', icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>' }
+    ];
+
+    function buildRail() {
+      const ownerMode = isOwnerSession();
+      const biz = getActiveBusiness();
+      const items = ownerMode ? OWNER_NAV : BIZ_NAV;
+
+      $('#rail-primary').innerHTML = items.map((item) => {
+        const locked = !ownerMode && item.perm && biz && !biz.permissions[item.perm];
+        return `
+          <button class="rail-btn ${currentRoute === item.id ? 'active' : ''} ${locked ? 'locked' : ''}"
+                  data-route="${item.id}" data-label="${item.label}${locked ? ' (Locked)' : ''}"
+                  onclick="navigate('${item.id}')">
+            <svg viewBox="0 0 24 24">${item.icon}</svg>
+            ${locked ? `<span class="rail-lock-dot">🔒</span>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function navigate(route) {
+      currentRoute = route;
+      document.querySelectorAll('.rail-btn[data-route]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.route === route);
+      });
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function navigateDefault() {
+      navigate(isOwnerSession() ? 'owner-overview' : 'dashboard');
+    }
+
+    function handleGlobalSearch(q) {
+      if (!q.trim()) return;
+      if (isOwnerSession()) {
+        tenantSearch = q.trim();
+        navigate('owner-tenants');
+      } else {
+        bizProdSearch = q.trim();
+        navigate('products');
+      }
+    }
+
+    function refreshNotifications() {
+      if (!state.session) return;
+      const badge = $('#notif-count');
+      const list = $('#notif-list');
+      if (isOwnerSession()) {
+        $('#notif-title').textContent = 'Subscription & Access Alerts';
+        const alerts = state.businesses.filter((b) => daysRemaining(b.subscription.validUntil) <= 15 || b.accessStatus !== 'Full Active');
+        badge.textContent = alerts.length;
+        badge.style.background = alerts.length ? 'var(--coral)' : 'var(--carbon)';
+        list.innerHTML = alerts.length === 0
+          ? `<div class="text-muted py-3 text-center">All tenant subscriptions are healthy.</div>`
+          : alerts.map((b) => `
+            <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+              <div>
+                <div class="fw-bold">${esc(b.name)}</div>
+                <div class="text-muted" style="font-size:11.5px;">${b.accessStatus !== 'Full Active' ? b.accessStatus : `Plan expires in ${daysRemaining(b.subscription.validUntil)}d`}</div>
+              </div>
+              <button class="btn btn-sm btn-coral py-1 px-2" style="font-size:11px;" onclick="toggleNotifPopover(); openGrantSubModal('${b.id}')">Grant</button>
+            </div>
+          `).join('');
+      } else {
+        $('#notif-title').textContent = 'Low Stock Alerts';
+        const biz = getActiveBusiness();
+        const alerts = biz ? biz.products.filter((p) => p.qty <= p.reorder) : [];
+        badge.textContent = alerts.length;
+        badge.style.background = alerts.length ? 'var(--coral)' : 'var(--carbon)';
+        list.innerHTML = alerts.length === 0
+          ? `<div class="text-muted py-3 text-center">All products are stocked above reorder levels.</div>`
+          : alerts.map((p) => `
+            <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+              <div><div class="fw-bold">${p.icon || '📦'} ${esc(p.name)}</div><div class="text-muted" style="font-size:11px;">Min: ${p.reorder}</div></div>
+              <span class="status-pill ${getStockStatus(p).cls}">${p.qty} left</span>
+            </div>
+          `).join('');
+      }
+    }
+
+    function toggleNotifPopover() {
+      refreshNotifications();
+      $('#notif-popover').classList.toggle('d-none');
+    }
+
+    function openNotifTarget() {
+      navigate(isOwnerSession() ? 'owner-subscriptions' : 'stock');
+    }
+
+    document.addEventListener('click', (e) => {
+      const pop = $('#notif-popover');
+      const btn = $('#notif-btn');
+      if (pop && !pop.classList.contains('d-none') && !pop.contains(e.target) && !btn.contains(e.target)) {
+        pop.classList.add('d-none');
+      }
+    });
+
+    /* =====================================================================
+       5. SHARED BENTO SVG CHARTS (DIAGONAL HATCHING & INTERACTIVE BARS)
+       ===================================================================== */
+    function renderInteractiveColumnChart(title, legend1, legend2, series, isOwnerChart = false) {
+      const selIdx = state.selectedBarIndex ?? 5;
+      return `
+        <div class="bento-card">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h5 class="mb-0" style="font-size: 16.5px;">${esc(title)}</h5>
+            <div class="d-flex align-items-center gap-3 small fw-semibold">
+              <span class="d-flex align-items-center gap-1 text-muted">
+                <span style="width:8px;height:8px;border-radius:50%;border:1.6px solid #1C1C1E;display:inline-block;"></span> ${esc(legend1)}
+              </span>
+              <span class="d-flex align-items-center gap-1">
+                <span style="width:8px;height:8px;border-radius:50%;background:#1C1C1E;display:inline-block;"></span> ${esc(legend2)}
+              </span>
+            </div>
+          </div>
+
+          <div class="w-100 overflow-hidden">
+            <svg viewBox="0 0 760 220" class="w-100" style="min-height: 195px; overflow: visible;">
+              <defs>
+                <pattern id="barDiagHatch" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                  <line x1="0" y1="0" x2="0" y2="6" stroke="#8E929B" stroke-width="2"/>
+                </pattern>
+              </defs>
+              ${series.map((m, idx) => {
+                const colWidth = 60;
+                const cx = 34 + idx * colWidth;
+                const isSelected = idx === selIdx;
+                const valA = isOwnerChart ? m.active : m.active;
+                const valB = isOwnerChart ? m.signups : m.signups;
+
+                if (isSelected) {
+                  const tot = Math.max(1, valA + valB);
+                  const pctA = Math.round((valA / tot) * 100);
+                  const pctB = 100 - pctA;
+                  return `
+                    <g style="cursor:pointer;" onclick="state.selectedBarIndex=${idx};persist();renderCurrentView();">
+                      <rect x="${cx - 26}" y="44" width="52" height="96" rx="8" fill="#FFFFFF" stroke="#D4D6DC" stroke-width="1.2"/>
+                      <text x="${cx - 19}" y="61" font-size="10.5" font-weight="700" fill="#71717A">${pctA}%</text>
+                      <rect x="${cx - 26}" y="140" width="52" height="50" rx="8" fill="#FF4419"/>
+                      <text x="${cx - 19}" y="157" font-size="10.5" font-weight="700" fill="#FFFFFF">${pctB}%</text>
+                      <text x="${cx}" y="210" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1C1C1E">${m.month}</text>
+
+                      <g transform="translate(${Math.min(cx + 32, 620)}, 26)">
+                        <rect x="0" y="0" width="128" height="72" rx="12" fill="#1C1C1E"/>
+                        <text x="12" y="20" font-size="11" font-weight="700" fill="#FFFFFF">${m.month}, 2026</text>
+                        <circle cx="16" cy="36" r="3" fill="#FFFFFF"/>
+                        <text x="25" y="39.5" font-size="10.5" font-weight="600" fill="#E4E4E7">${isOwnerChart ? 'Active: ' + m.active : 'Sold: ' + m.active}</text>
+                        <circle cx="16" cy="52" r="3" fill="#FF4419"/>
+                        <text x="25" y="55.5" font-size="10.5" font-weight="600" fill="#E4E4E7">${isOwnerChart ? 'Signups: ' + m.signups : 'Restock: ' + m.signups}</text>
+                        ${isOwnerChart ? `<text x="25" y="67" font-size="9.5" fill="#4ADE80">Upgrades: +${m.upgrades}</text>` : ''}
+                      </g>
+                    </g>
+                  `;
+                }
+
+                const hSolid = Math.min(115, Math.max(18, Math.round((valA / 115) * 115)));
+                const hHatch = Math.min(60, Math.max(14, Math.round((valB / 32) * 58)));
+                const ySolid = 190 - hSolid;
+                const yHatch = ySolid - hHatch - 3;
+
+                return `
+                  <g style="cursor:pointer;" onclick="state.selectedBarIndex=${idx};persist();renderCurrentView();">
+                    <rect x="${cx - 6}" y="${yHatch}" width="12" height="${hHatch}" rx="4" fill="url(#barDiagHatch)"/>
+                    <rect x="${cx - 6}" y="${ySolid}" width="12" height="${hSolid}" rx="4" fill="#1C1C1E"/>
+                    <text x="${cx}" y="210" text-anchor="middle" font-size="11.5" font-weight="500" fill="#8E8E93">${m.month}</text>
+                  </g>
+                `;
+              }).join('')}
+            </svg>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHatchedDonutCard(title, slices, targetRoute) {
+      return `
+        <div class="bento-card">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="mb-0" style="font-size: 16.5px;">${esc(title)}</h5>
+            <button class="btn btn-sm p-1 text-dark" onclick="navigate('${targetRoute}')">↗</button>
+          </div>
+          <div class="d-flex justify-content-center my-2">
+            <svg viewBox="0 0 240 215" style="width: 100%; max-width: 240px; overflow: visible;">
+              <defs>
+                <pattern id="donutHatch" width="5" height="5" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                  <line x1="0" y1="0" x2="0" y2="5" stroke="#FF4419" stroke-width="2"/>
+                </pattern>
+              </defs>
+              <g transform="translate(120, 108)">
+                <path d="M -52 -58 A 78 78 0 0 1 28 -73 L 14 -37 A 39 39 0 0 0 -26 -29 Z" fill="#1C1C1E"/>
+                <path d="M 33 -71 A 78 78 0 0 1 77 -8 L 38 -4 A 39 39 0 0 0 16 -35 Z" fill="#FF4419"/>
+                <path d="M 76 -2 A 78 78 0 0 1 42 66 L 21 33 A 39 39 0 0 0 38 -1 Z" fill="#D2A79B"/>
+                <path d="M 36 69 A 78 78 0 0 1 -55 55 L -27 27 A 39 39 0 0 0 18 34 Z" fill="url(#donutHatch)" stroke="#FF4419" stroke-width="0.6"/>
+                <path d="M -59 50 A 78 78 0 0 1 -56 -53 L -28 -26 A 39 39 0 0 0 -29 25 Z" fill="#E4E6EC"/>
+              </g>
+              <g transform="translate(68, 22)"><rect width="42" height="22" rx="8" fill="#FFFFFF" stroke="#ECEEF2"/><text x="21" y="14.5" text-anchor="middle" font-size="11" font-weight="800" fill="#1C1C1E">${slices[0]?.pct || 35}%</text></g>
+              <g transform="translate(154, 48)"><rect width="42" height="22" rx="8" fill="#FFFFFF" stroke="#ECEEF2"/><text x="21" y="14.5" text-anchor="middle" font-size="11" font-weight="800" fill="#1C1C1E">${slices[1]?.pct || 25}%</text></g>
+              <g transform="translate(156, 124)"><rect width="42" height="22" rx="8" fill="#FFFFFF" stroke="#ECEEF2"/><text x="21" y="14.5" text-anchor="middle" font-size="11" font-weight="800" fill="#1C1C1E">${slices[2]?.pct || 15}%</text></g>
+              <g transform="translate(92, 168)"><rect width="42" height="22" rx="8" fill="#FFFFFF" stroke="#ECEEF2"/><text x="21" y="14.5" text-anchor="middle" font-size="11" font-weight="800" fill="#1C1C1E">${slices[3]?.pct || 25}%</text></g>
+            </svg>
+          </div>
+          <div class="d-flex flex-wrap justify-content-center gap-3 small fw-semibold">
+            <span class="d-flex align-items-center gap-1"><i style="width:7px;height:7px;border-radius:50%;background:#1C1C1E;display:inline-block;"></i> ${esc(slices[0]?.name || 'Enterprise')}</span>
+            <span class="d-flex align-items-center gap-1"><i style="width:7px;height:7px;border-radius:50%;background:#FF4419;display:inline-block;"></i> ${esc(slices[1]?.name || 'Pro')}</span>
+            <span class="d-flex align-items-center gap-1"><i style="width:7px;height:7px;border-radius:50%;background:#D2A79B;display:inline-block;"></i> ${esc(slices[2]?.name || 'Free')}</span>
+            <span class="d-flex align-items-center gap-1"><i style="width:7px;height:7px;border-radius:50%;background:#E4E6EC;display:inline-block;"></i> ${esc(slices[3]?.name || 'Trial')}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       6. APP OWNER CONTROL PLANE VIEWS (6 DISTINCT TABS)
+       ===================================================================== */
+    // TAB A: Platform Overview (Live Usage & Model Telemetry)
+    function renderOwnerOverview() {
+      const allUsers = state.businesses.flatMap((b) => b.teamUsers);
+      const onlineUsers = allUsers.filter((u) => u.status === 'Online').length;
+      const totalOps = state.businesses.reduce((s, b) => s + (b.monthlyOps || 0), 0);
+
+      // Compute MRR from Paid subscriptions only
+      const mrr = state.businesses.reduce((s, b) => {
+        if (b.subscription.billingType === 'Paid') {
+          return s + (PLAN_CATALOG[b.subscription.planId]?.priceINR || 0);
+        }
+        return s;
+      }, 0);
+      const paidCount = state.businesses.filter((b) => b.subscription.billingType === 'Paid' && b.subscription.planId !== 'free').length;
+      const freeCount = state.businesses.length - paidCount;
+      const paidPct = Math.round((paidCount / Math.max(1, state.businesses.length)) * 100);
+
+      // Plan distribution donut
+      const entCnt = state.businesses.filter((b) => b.subscription.planId === 'enterprise').length;
+      const proCnt = state.businesses.filter((b) => b.subscription.planId === 'pro').length;
+      const freeCnt = state.businesses.filter((b) => b.subscription.planId === 'free').length;
+      const vipCnt = state.businesses.filter((b) => b.subscription.planId === 'vip').length;
+      const totB = Math.max(1, state.businesses.length);
+      const planSlices = [
+        { name: 'Enterprise', pct: Math.round((entCnt / totB) * 100) || 10 },
+        { name: 'Pro', pct: Math.round((proCnt / totB) * 100) || 10 },
+        { name: 'Free', pct: Math.round((freeCnt / totB) * 100) || 10 },
+        { name: 'VIP', pct: Math.round((vipCnt / totB) * 100) || 5 }
+      ];
+
+      const sectors = [
+        { name: 'Retail', pct: 32 },
+        { name: 'Pharma', pct: 28 },
+        { name: 'Wareh.', pct: 19 },
+        { name: 'Corp', pct: 12 },
+        { name: 'SMB', pct: 9 }
+      ];
+
+      $('#main-view').innerHTML = `
+        <div class="bento-dashboard">
+          <!-- LEFT 70% STACK -->
+          <div class="bento-left-stack">
+            <!-- Top 3 SaaS Telemetry Hero Cards -->
+            <div class="hero-kpis">
+              <!-- Dark Carbon Card: Active Users & Live Sessions -->
+              <div class="hero-card dark">
+                <div>
+                  <div class="hero-top">
+                    <span>Active Users &amp; Sessions</span>
+                    <span class="d-inline-flex align-items-center gap-1 small" style="color:#4ADE80;">
+                      <span class="live-dot"></span> ${onlineUsers} online
+                    </span>
+                  </div>
+                  <div class="hero-metric-row">
+                    <div class="hero-value">${allUsers.length}</div>
+                    <span class="hero-trend up">↗ +34%</span>
+                  </div>
+                  <div class="hero-sub">Across ${state.businesses.length} active tenant workspaces</div>
+                </div>
+                <div class="mt-2">
+                  <svg viewBox="0 0 240 64" class="w-100" style="overflow:visible;">
+                    <path d="M 8 46 C 45 30, 78 44, 118 28 C 148 16, 162 20, 178 14 C 198 9, 218 11, 234 6"
+                          fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+                    <circle cx="178" cy="14" r="3.5" fill="#1C1C1E" stroke="#FFFFFF" stroke-width="2"/>
+                    <g transform="translate(148, -8)">
+                      <rect width="62" height="18" rx="6" fill="#FFFFFF"/>
+                      <text x="31" y="12.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1C1C1E">${onlineUsers} live</text>
+                    </g>
+                    <text x="16" y="61" font-size="9" fill="#8E8E93">30d ago</text>
+                    <text x="178" y="61" text-anchor="middle" font-size="9" fill="#FFFFFF">Today</text>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Coral-Orange Card: Active Subscriptions & MRR -->
+              <div class="hero-card coral">
+                <div>
+                  <div class="hero-top">
+                    <span>Active Subscriptions &amp; MRR</span>
+                    <span style="cursor:pointer;" onclick="navigate('owner-subscriptions')">↗</span>
+                  </div>
+                  <div class="hero-metric-row">
+                    <div class="hero-value">${formatCompactMoney(mrr)}</div>
+                    <span class="hero-trend">↗ MRR</span>
+                  </div>
+                  <div class="hero-sub">${paidCount} Paid · ${freeCount} Free / Complimentary</div>
+                </div>
+                <div>
+                  <div class="coral-bar-wrap">
+                    <div class="coral-bar-white" style="width:${Math.max(25, paidPct)}%;">${paidPct}%</div>
+                    <div class="coral-bar-dark" style="width:${Math.max(22, 100 - paidPct)}%;">${100 - paidPct}%</div>
+                  </div>
+                  <div class="d-flex justify-content-between mt-2" style="font-size:11px;font-weight:700;">
+                    <span>● Paid (${paidCount})</span>
+                    <span>● Free/Grant (${freeCount})</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Cool Slate Card: Model & Platform Usage -->
+              <div class="hero-card slate">
+                <div>
+                  <div class="hero-top">
+                    <span>Model &amp; Platform Usage</span>
+                    <span style="cursor:pointer;" onclick="navigate('owner-audit')">↗</span>
+                  </div>
+                  <div class="hero-metric-row">
+                    <div class="hero-value">${totalOps.toLocaleString('en-IN')}</div>
+                    <span class="hero-trend">↗ +21%</span>
+                  </div>
+                  <div class="hero-sub">Inventory ops processed this month</div>
+                </div>
+                <div class="mt-2">
+                  <svg viewBox="0 0 240 62" class="w-100" style="overflow:visible;">
+                    <defs>
+                      <pattern id="pixHatch" width="4" height="4" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                        <line x1="0" y1="0" x2="0" y2="4" stroke="#B4B8C2" stroke-width="1.5"/>
+                      </pattern>
+                    </defs>
+                    ${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((d, i) => {
+                      const x = 14 + i * 33;
+                      const h = [22, 30, 26, 28, 38, 20, 24][i];
+                      return `<rect x="${x - 8}" y="${48 - h}" width="16" height="${h}" rx="4" fill="${i === 4 ? '#1C1C1E' : 'url(#pixHatch)'}"/>
+                              <text x="${x}" y="60" text-anchor="middle" font-size="9" fill="${i === 4 ? '#1C1C1E' : '#71717A'}">${d}</text>`;
+                    }).join('')}
+                    <g transform="translate(112, -4)">
+                      <rect width="66" height="18" rx="6" fill="#1C1C1E"/>
+                      <text x="33" y="12.5" text-anchor="middle" font-size="9" font-weight="700" fill="#FFFFFF">${Math.round(totalOps / 7)}/day</text>
+                    </g>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- 12-Month Platform Adoption & Active Users -->
+            ${renderInteractiveColumnChart('12-Month Platform Adoption & Active Users', 'New Businesses', 'Active Users', state.monthlyAdoption, true)}
+
+            <!-- Live User Activity & Model Usage Table -->
+            <div class="bento-card">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <h5 class="mb-0" style="font-size:16.5px;">Live User Activity &amp; Model Usage</h5>
+                <button class="btn btn-sm btn-coral" onclick="openGrantSubModal()">+ Grant Subscription</button>
+              </div>
+              <div class="table-responsive">
+                <table class="bento-table">
+                  <thead>
+                    <tr>
+                      <th>Business / Tenant</th>
+                      <th>Live Status</th>
+                      <th>Active Seats</th>
+                      <th>Products Quota</th>
+                      <th>Monthly Ops</th>
+                      <th>Plan</th>
+                      <th class="text-end">Quick Controls</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${state.businesses.map((b) => {
+                      const plan = PLAN_CATALOG[b.subscription.planId] || PLAN_CATALOG.free;
+                      const pctProd = Math.min(100, Math.round((b.products.length / Math.max(1, b.quotas.maxProducts)) * 100));
+                      const stCls = b.onlineStatus === 'Online' ? 'status-ok' : b.onlineStatus === 'Idle' ? 'status-low' : 'status-neutral';
+                      return `
+                        <tr>
+                          <td>
+                            <div class="fw-bold">${esc(b.name)}</div>
+                            <div class="text-muted" style="font-size:11.5px;">${esc(b.sector)} · ${esc(b.accessStatus)}</div>
+                          </td>
+                          <td><span class="status-pill ${stCls}">${b.onlineStatus === 'Online' ? '● ' : ''}${esc(b.onlineStatus)}</span></td>
+                          <td class="fw-bold">${b.teamUsers.length} / ${b.quotas.maxUsers}</td>
+                          <td style="min-width: 115px;">
+                            <div class="small fw-bold">${b.products.length} / ${b.quotas.maxProducts >= 9999 ? '∞' : b.quotas.maxProducts}</div>
+                            <div class="progress mt-1" style="height:5px;border-radius:99px;"><div class="progress-bar" style="width:${pctProd}%;background:${pctProd > 85 ? 'var(--coral)' : 'var(--carbon)'};"></div></div>
+                          </td>
+                          <td class="fw-bold">${b.monthlyOps}</td>
+                          <td><span class="plan-pill ${plan.pillClass}">${esc(plan.name.split(' ')[0])}</span></td>
+                          <td class="text-end text-nowrap">
+                            <button class="btn btn-sm btn-ghost me-1" onclick="selectTenant('${b.id}', true)">Manage Access</button>
+                            <button class="btn btn-sm btn-coral py-1 px-2.5" onclick="openGrantSubModal('${b.id}')">Grant Plan</button>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT 30% STACK -->
+          <div class="bento-right-stack">
+            ${renderHatchedDonutCard('Plan Distribution', planSlices, 'owner-subscriptions')}
+
+            <!-- Usage by Sector -->
+            <div class="bento-card">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0" style="font-size:16.5px;">Usage by Sector</h5>
+                <button class="btn btn-sm p-1 text-dark" onclick="navigate('owner-tenants')">↗</button>
+              </div>
+              <div class="d-flex align-items-end justify-content-between px-1 pt-3 pb-2" style="height:140px;">
+                ${sectors.map((s, i) => {
+                  const mult = state.sectorPeriod === 'Weekly' ? (i % 2 === 0 ? 1.1 : 0.9) : state.sectorPeriod === 'Monthly' ? 1.05 : 1;
+                  const pct = Math.round(s.pct * mult);
+                  return `
+                    <div class="d-flex flex-column align-items-center gap-1" style="width:48px;">
+                      <div class="d-flex align-items-end gap-1">
+                        <div style="width:9px;height:${Math.round((pct / 38) * 90)}px;background:#1C1C1E;border-radius:99px;"></div>
+                        <span style="font-size:11px;font-weight:700;">${pct}%</span>
+                      </div>
+                      <span class="text-muted mt-1" style="font-size:11px;font-weight:600;">${s.name}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              <div class="time-tabs mt-2">
+                ${['All time', 'Weekly', 'Monthly'].map((t) => `
+                  <button type="button" class="time-tab ${state.sectorPeriod === t ? 'active' : ''}" onclick="state.sectorPeriod='${t}';persist();renderCurrentView();">${t}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="export-wrap">
+              <button type="button" class="btn btn-carbon w-100 d-flex align-items-center justify-content-center gap-2" style="height:54px;border-radius:18px;" onclick="exportOwnerPlatformCSV()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Export Platform CSV</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // TAB B: Access Control & Permissions
+    function renderOwnerAccessControl() {
+      const biz = state.businesses.find((b) => b.id === selectedTenantId) || state.businesses[0];
+      selectedTenantId = biz.id;
+
+      const modules = [
+        { key: 'dashboard', label: 'Dashboard Overview', desc: 'KPI cards, charts, and product sales summary' },
+        { key: 'products', label: 'Product Management (Catalog)', desc: 'Add, edit, and delete products' },
+        { key: 'stock', label: 'Stock Management & Adjustments', desc: 'Shelf counts, manual adjustments, and ledger' },
+        { key: 'purchases', label: 'Purchase Management', desc: 'Record supplier deliveries and restocks' },
+        { key: 'sales', label: 'Sales Management', desc: 'Record customer orders and deduct inventory' },
+        { key: 'reports', label: 'Reports & Analytics', desc: 'Financial summaries, margins, and top sellers' },
+        { key: 'csvExport', label: 'CSV / Data Export', desc: 'Allow downloading inventory & report CSV files' }
+      ];
+
+      $('#main-view').innerHTML = `
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+          <div>
+            <h3 class="mb-1">Access Control &amp; Permissions</h3>
+            <p class="text-muted mb-0">Control exactly how much access, which modules, and what resource quotas each business receives.</p>
+          </div>
+          <button class="btn btn-coral" onclick="previewAsBusiness('${biz.id}')">👁️ Preview as ${esc(biz.name)}</button>
+        </div>
+
+        <div class="row g-4">
+          <!-- Left: Tenant Selector -->
+          <div class="col-lg-4">
+            <div class="bento-card">
+              <h6 class="fw-bold mb-3">Select Business Tenant</h6>
+              <div class="d-flex flex-column gap-2">
+                ${state.businesses.map((b) => `
+                  <button type="button" class="tenant-select-item ${b.id === biz.id ? 'selected' : ''}" onclick="selectTenant('${b.id}')">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <span class="fw-bold">${esc(b.name)}</span>
+                      <span class="badge ${b.accessStatus === 'Full Active' ? 'bg-success' : b.accessStatus === 'Read-Only Mode' ? 'bg-warning text-dark' : 'bg-danger'}">${esc(b.accessStatus.split(' ')[0])}</span>
+                    </div>
+                    <div class="text-muted small mt-1">${esc(b.sector)} · ${Object.values(b.permissions).filter(Boolean).length}/7 modules</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Granular Control Panel -->
+          <div class="col-lg-8">
+            <div class="bento-card mb-4">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div>
+                  <h5 class="mb-0">${esc(biz.name)} — Access Policy</h5>
+                  <div class="text-muted small">Changes persist immediately and enforce in real time.</div>
+                </div>
+                <div class="d-flex flex-wrap gap-1">
+                  <button class="btn btn-sm btn-ghost" onclick="applyAccessPreset('${biz.id}', 'free')">Free Restrictions</button>
+                  <button class="btn btn-sm btn-ghost" onclick="applyAccessPreset('${biz.id}', 'pro')">Pro Full Access</button>
+                  <button class="btn btn-sm btn-ghost" onclick="applyAccessPreset('${biz.id}', 'readonly')">Read-Only Audit</button>
+                  <button class="btn btn-sm btn-ghost text-danger" onclick="applyAccessPreset('${biz.id}', 'lock')">Dashboard Only</button>
+                </div>
+              </div>
+
+              <!-- Account Access Status -->
+              <div class="p-3 rounded-4 mb-4" style="background: var(--bg-canvas);">
+                <label class="field-label">Account Access Status</label>
+                <div class="d-flex flex-wrap gap-2">
+                  ${['Full Active', 'Read-Only Mode', 'Suspended'].map((st) => `
+                    <button type="button" class="filter-chip ${biz.accessStatus === st ? 'active' : ''}" onclick="updateTenantStatus('${biz.id}', '${st}')">${st}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Module Access Toggles -->
+              <h6 class="fw-bold mb-2">Module Access Toggles</h6>
+              <div class="border rounded-4 px-3 mb-4">
+                ${modules.map((m) => `
+                  <div class="d-flex justify-content-between align-items-center py-2.5 border-bottom">
+                    <div>
+                      <div class="fw-bold small">${m.label}</div>
+                      <div class="text-muted" style="font-size:11.5px;">${m.desc}</div>
+                    </div>
+                    <div class="form-check form-switch m-0">
+                      <input class="form-check-input" type="checkbox" ${biz.permissions[m.key] ? 'checked' : ''}
+                             onchange="toggleTenantPermission('${biz.id}', '${m.key}', this.checked)">
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <!-- Resource Quotas & Usage Limits -->
+              <h6 class="fw-bold mb-3">Resource Quotas &amp; Usage Limits</h6>
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <label class="field-label" for="q-prod">Max Products Allowed</label>
+                  <input id="q-prod" type="number" min="1" class="form-control" value="${biz.quotas.maxProducts}" onchange="updateTenantQuota('${biz.id}', 'maxProducts', this.value)">
+                  <div class="text-muted mt-1" style="font-size:11px;">Use 9999 for Unlimited</div>
+                </div>
+                <div class="col-md-4">
+                  <label class="field-label" for="q-users">Max Team Seats</label>
+                  <input id="q-users" type="number" min="1" class="form-control" value="${biz.quotas.maxUsers}" onchange="updateTenantQuota('${biz.id}', 'maxUsers', this.value)">
+                </div>
+                <div class="col-md-4">
+                  <label class="field-label" for="q-txns">Monthly Txns Cap</label>
+                  <input id="q-txns" type="number" min="10" class="form-control" value="${biz.quotas.maxMonthlyTxns}" onchange="updateTenantQuota('${biz.id}', 'maxMonthlyTxns', this.value)">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateTenantStatus(bizId, status) {
+      const b = state.businesses.find((x) => x.id === bizId);
+      if (!b) return;
+      b.accessStatus = status;
+      addAuditLog(state.owner.username, 'Access Control', `Set ${b.name} status to "${status}"`);
+      persist();
+      renderOwnerAccessControl();
+      showToast(`${b.name} set to ${status}`);
+    }
+
+    function toggleTenantPermission(bizId, key, val) {
+      const b = state.businesses.find((x) => x.id === bizId);
+      if (!b) return;
+      b.permissions[key] = val;
+      addAuditLog(state.owner.username, 'Access Control', `${val ? 'Enabled' : 'Disabled'} "${key}" for ${b.name}`);
+      persist();
+      showToast(`${key} ${val ? 'enabled' : 'locked'} for ${b.name}`);
+    }
+
+    function updateTenantQuota(bizId, key, val) {
+      const b = state.businesses.find((x) => x.id === bizId);
+      const n = Math.max(1, parseInt(val) || 1);
+      if (!b) return;
+      b.quotas[key] = n;
+      addAuditLog(state.owner.username, 'Quota', `Updated ${key} to ${n} for ${b.name}`);
+      persist();
+      showToast(`Quota ${key} updated to ${n}`);
+    }
+
+    function applyAccessPreset(bizId, preset) {
+      const b = state.businesses.find((x) => x.id === bizId);
+      if (!b) return;
+      if (preset === 'free') {
+        b.accessStatus = 'Full Active';
+        b.permissions = { ...PLAN_CATALOG.free.permissions };
+        b.quotas = { ...PLAN_CATALOG.free.quotas };
+      } else if (preset === 'pro') {
+        b.accessStatus = 'Full Active';
+        b.permissions = { ...PLAN_CATALOG.pro.permissions };
+        b.quotas = { ...PLAN_CATALOG.pro.quotas };
+      } else if (preset === 'readonly') {
+        b.accessStatus = 'Read-Only Mode';
+        b.permissions = { dashboard: true, products: true, stock: true, purchases: true, sales: true, reports: true, csvExport: false };
+      } else if (preset === 'lock') {
+        b.accessStatus = 'Full Active';
+        b.permissions = { dashboard: true, products: false, stock: false, purchases: false, sales: false, reports: false, csvExport: false };
+      }
+      addAuditLog(state.owner.username, 'Access Control', `Applied "${preset}" preset to ${b.name}`);
+      persist();
+      renderOwnerAccessControl();
+      showToast(`Applied ${preset} preset to ${b.name}`);
+    }
+
+    // TAB C: Subscription Granting & Plans
+    function renderOwnerSubscriptions() {
+      $('#main-view').innerHTML = `
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+          <div>
+            <h3 class="mb-1">Subscription Granting &amp; Plans</h3>
+            <p class="text-muted mb-0">Grant paid or complimentary VIP subscriptions, extend validity, and auto-sync tenant permissions.</p>
+          </div>
+          <button class="btn btn-coral" onclick="openGrantSubModal()">+ Grant Subscription</button>
+        </div>
+
+        <!-- Plan Tiers Summary Strip -->
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <div class="bento-card h-100">
+              <span class="plan-pill plan-free mb-2">FREE STARTER</span>
+              <div class="fs-3 fw-bold">${formatCompactMoney(0)} <span class="fs-6 text-muted fw-normal">/mo</span></div>
+              <div class="text-muted small mt-2">Up to 15 products · 2 seats · Core stock tracking</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="bento-card h-100" style="border-color: var(--coral);">
+              <span class="plan-pill plan-pro mb-2">PRO GROWTH</span>
+              <div class="fs-3 fw-bold" style="color:var(--coral);">${formatCompactMoney(1999)} <span class="fs-6 text-muted fw-normal">/mo</span></div>
+              <div class="text-muted small mt-2">Up to 250 products · 10 seats · Reports &amp; CSV Export</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="bento-card h-100" style="background:var(--carbon);color:#fff;">
+              <span class="badge bg-light text-dark mb-2">ENTERPRISE UNLIMITED</span>
+              <div class="fs-3 fw-bold">${formatCompactMoney(5999)} <span class="fs-6 opacity-75 fw-normal">/mo</span></div>
+              <div class="small opacity-75 mt-2">Unlimited products &amp; seats · Full platform access</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Subscriptions Table -->
+        <div class="bento-card mb-4 p-2">
+          <div class="px-3 pt-3 pb-2"><h5 class="mb-0" style="font-size:16px;">Active Tenant Subscriptions</h5></div>
+          <div class="table-responsive">
+            <table class="bento-table">
+              <thead>
+                <tr>
+                  <th>Business</th>
+                  <th>Current Plan</th>
+                  <th>Billing Type</th>
+                  <th>Valid Until</th>
+                  <th>Monthly Value</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.businesses.map((b) => {
+                  const plan = PLAN_CATALOG[b.subscription.planId] || PLAN_CATALOG.free;
+                  const rem = daysRemaining(b.subscription.validUntil);
+                  const val = b.subscription.billingType === 'Paid' ? plan.priceINR : 0;
+                  return `
+                    <tr>
+                      <td>
+                        <div class="fw-bold">${esc(b.name)}</div>
+                        <div class="text-muted small">${esc(b.subscription.note || '')}</div>
+                      </td>
+                      <td><span class="plan-pill ${plan.pillClass}">${esc(plan.name)}</span></td>
+                      <td><span class="status-pill ${b.subscription.billingType === 'Paid' ? 'status-ok' : 'status-low'}">${esc(b.subscription.billingType)}</span></td>
+                      <td>
+                        <div class="fw-bold small">${esc(b.subscription.validUntil)}</div>
+                        <div class="text-muted" style="font-size:11px;">${rem >= 9999 ? 'Lifetime' : `${rem} days left`}</div>
+                      </td>
+                      <td class="fw-bold">${formatMoney(val)}</td>
+                      <td class="text-end text-nowrap">
+                        <button class="btn btn-sm btn-ghost me-1" onclick="extendSub30Days('${b.id}')">+30d</button>
+                        <button class="btn btn-sm btn-coral py-1 px-2.5 me-1" onclick="openGrantSubModal('${b.id}')">Upgrade / Grant</button>
+                        <button class="btn btn-sm btn-ghost text-danger" onclick="revokeSubToFree('${b.id}')">Revoke</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Grant History Log -->
+        <div class="bento-card p-2">
+          <div class="px-3 pt-3 pb-2"><h5 class="mb-0" style="font-size:16px;">Subscription Grant History Log</h5></div>
+          <div class="table-responsive">
+            <table class="bento-table">
+              <thead><tr><th>Date</th><th>Business</th><th>Granted Plan</th><th>Billing</th><th>Duration</th><th>Reason / Note</th></tr></thead>
+              <tbody>
+                ${state.grantHistory.map((g) => `
+                  <tr>
+                    <td class="text-muted small">${esc(g.date)}</td>
+                    <td class="fw-bold">${esc(g.businessName)}</td>
+                    <td>${esc(g.planName)}</td>
+                    <td><span class="status-pill ${g.billingType === 'Paid' ? 'status-ok' : 'status-low'}">${esc(g.billingType)}</span></td>
+                    <td>${esc(g.duration)}</td>
+                    <td class="text-muted small">${esc(g.note || '-')}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openGrantSubModal(preselectBizId = null) {
+      const sel = $('#gs-biz');
+      sel.innerHTML = state.businesses.map((b) => `<option value="${b.id}" ${b.id === preselectBizId ? 'selected' : ''}>${esc(b.name)}</option>`).join('');
+      $('#gs-note').value = '';
+      bootstrap.Modal.getOrCreateInstance($('#grantSubModal')).show();
+    }
+
+    function submitGrantSubscription() {
+      const bizId = $('#gs-biz').value;
+      const tier = $('#gs-tier').value;
+      const dur = $('#gs-duration').value;
+      const billing = $('#gs-billing').value;
+      const autoSync = $('#gs-sync').checked;
+      const note = $('#gs-note').value.trim();
+
+      const biz = state.businesses.find((b) => b.id === bizId);
+      const planCfg = PLAN_CATALOG[tier] || PLAN_CATALOG.free;
+      if (!biz) return;
+
+      biz.subscription = {
+        planId: tier,
+        billingType: billing,
+        validUntil: dur === 'lifetime' ? 'Lifetime' : daysFromNow(parseInt(dur)),
+        note: note || `${planCfg.name} (${billing})`
+      };
+      if (autoSync) {
+        biz.permissions = { ...planCfg.permissions };
+        biz.quotas = { ...planCfg.quotas };
+      }
+
+      state.grantHistory.unshift({
+        id: state.nextId++,
+        date: daysAgo(0),
+        businessName: biz.name,
+        planName: planCfg.name,
+        billingType: billing,
+        duration: dur === 'lifetime' ? 'Lifetime' : `${dur} Days`,
+        note: note || 'Owner Grant'
+      });
+
+      addAuditLog(state.owner.username, 'Subscription', `Granted ${planCfg.name} (${billing}) to ${biz.name}`);
+      persist();
+      bootstrap.Modal.getInstance($('#grantSubModal')).hide();
+      renderCurrentView();
+      showToast(`Granted ${planCfg.name} to ${biz.name}`);
+    }
+
+    function extendSub30Days(bizId) {
+      const b = state.businesses.find((x) => x.id === bizId);
+      if (!b) return;
+      if (b.subscription.validUntil !== 'Lifetime') {
+        const base = new Date(b.subscription.validUntil);
+        base.setDate(base.getDate() + 30);
+        b.subscription.validUntil = base.toISOString().slice(0, 10);
+      }
+      addAuditLog(state.owner.username, 'Subscription', `Extended ${b.name} subscription by +30 days`);
+      persist();
+      renderOwnerSubscriptions();
+      showToast(`Extended ${b.name} by 30 days`);
+    }
+
+    function revokeSubToFree(bizId) {
+      const b = state.businesses.find((x) => x.id === bizId);
+      if (!b) return;
+      b.subscription = { planId: 'free', billingType: 'Complimentary', validUntil: daysFromNow(365), note: 'Revoked to Free Starter' };
+      b.permissions = { ...PLAN_CATALOG.free.permissions };
+      b.quotas = { ...PLAN_CATALOG.free.quotas };
+      addAuditLog(state.owner.username, 'Subscription', `Revoked ${b.name} back to Free Starter`);
+      persist();
+      renderOwnerSubscriptions();
+      showToast(`${b.name} reverted to Free Starter`);
+    }
+
+    // TAB D: Tenants & Users Directory
+    let tenantSearch = '';
+    let tenantPlanFilter = 'all';
+
+    function selectTenant(id, goToAccess = false) {
+      selectedTenantId = id;
+      if (goToAccess) navigate('owner-access');
+      else renderOwnerAccessControl();
+    }
+
+    function setTenantSearch(val) {
+      tenantSearch = val;
+      renderOwnerTenants();
+      const e = $('#ten-q');
+      if (e) {
+        e.focus();
+        e.setSelectionRange(e.value.length, e.value.length);
+      }
+    }
+
+    function setTenantPlanFilter(plan) {
+      tenantPlanFilter = plan;
+      renderOwnerTenants();
+    }
+
+    function renderOwnerTenants() {
+      const list = state.businesses.filter((b) => {
+        const okP = tenantPlanFilter === 'all' || b.subscription.planId === tenantPlanFilter;
+        const okQ = `${b.name} ${b.ownerName} ${b.email} ${b.sector}`.toLowerCase().includes(tenantSearch.toLowerCase());
+        return okP && okQ;
+      });
+
+      $('#main-view').innerHTML = `
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+          <div>
+            <h3 class="mb-1">Tenants &amp; Users Directory</h3>
+            <p class="text-muted mb-0">Inspect all registered businesses and their active team members using the platform.</p>
+          </div>
+          <button class="btn btn-coral" onclick="bootstrap.Modal.getOrCreateInstance($('#provisionBizModal')).show()">+ Provision New Business</button>
+        </div>
+
+        <div class="bento-card mb-4 p-3">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <input id="ten-q" type="text" class="form-control" style="max-width:340px;" placeholder="Search business, owner, or sector..."
+              value="${esc(tenantSearch)}" oninput="setTenantSearch(this.value)">
+            <div class="d-flex flex-wrap gap-2">
+              ${[['all', 'All Plans'], ['enterprise', 'Enterprise'], ['pro', 'Pro'], ['free', 'Free']].map(([k, l]) => `
+                <button class="filter-chip ${tenantPlanFilter === k ? 'active' : ''}" onclick="setTenantPlanFilter('${k}')">${l}</button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          ${list.map((b) => {
+            const plan = PLAN_CATALOG[b.subscription.planId] || PLAN_CATALOG.free;
+            return `
+              <div class="col-lg-6">
+                <div class="bento-card h-100">
+                  <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                      <span class="plan-pill ${plan.pillClass} mb-1">${esc(plan.name)}</span>
+                      <h5 class="mb-0">${esc(b.name)}</h5>
+                      <div class="text-muted small">${esc(b.sector)} · ${esc(b.email)}</div>
+                    </div>
+                    <span class="status-pill ${b.accessStatus === 'Full Active' ? 'status-ok' : 'status-out'}">${esc(b.accessStatus)}</span>
+                  </div>
+
+                  <div class="small fw-bold text-muted mb-2">Team Users (${b.teamUsers.length} / ${b.quotas.maxUsers} seats):</div>
+                  <div class="d-flex flex-wrap gap-2 mb-3">
+                    ${b.teamUsers.map((u) => `
+                      <span class="badge bg-light text-dark border rounded-pill py-1.5 px-3">
+                        <span style="color:${u.status === 'Online' ? '#16A34A' : '#A1A1AA'};">●</span> ${esc(u.name)} <span class="text-muted fw-normal">(${esc(u.role)})</span>
+                      </span>
+                    `).join('')}
+                  </div>
+
+                  <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                    <span class="small text-muted">${b.products.length} SKUs · ${b.monthlyOps} ops/mo</span>
+                    <div class="d-flex gap-2">
+                      <button class="btn btn-sm btn-ghost" onclick="selectTenant('${b.id}', true)">Permissions</button>
+                      <button class="btn btn-sm btn-coral py-1 px-2.5" onclick="previewAsBusiness('${b.id}')">Preview UI</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function submitProvisionBusiness() {
+      const ownerName = $('#pb-owner').value.trim();
+      const name = $('#pb-name').value.trim();
+      const sector = $('#pb-sector').value;
+      const planId = $('#pb-plan').value;
+      const email = $('#pb-email').value.trim();
+      const password = $('#pb-pass').value || 'demo123';
+      if (!ownerName || !name || !email) return showToast('Fill all required fields');
+
+      const planCfg = PLAN_CATALOG[planId] || PLAN_CATALOG.pro;
+      const newId = 'biz-' + (state.nextId++);
+      const starter = createStarterProducts(sector, state.nextId);
+      state.nextId += 10;
+
+      state.businesses.push({
+        id: newId, name, ownerName, email, password, sector,
+        accessStatus: 'Full Active', onlineStatus: 'Online', monthlyOps: 1,
+        subscription: { planId, billingType: 'Complimentary', validUntil: daysFromNow(365), note: 'Provisioned by App Owner' },
+        permissions: { ...planCfg.permissions },
+        quotas: { ...planCfg.quotas },
+        teamUsers: [{ id: 'u-' + (state.nextId++), name: ownerName, role: 'Store Owner', status: 'Online' }],
+        products: starter, purchases: [], sales: [], adjustments: []
+      });
+
+      addAuditLog(state.owner.username, 'Provision', `Provisioned "${name}" on ${planCfg.name}`);
+      persist();
+      bootstrap.Modal.getInstance($('#provisionBizModal')).hide();
+      renderOwnerTenants();
+      showToast(`Provisioned ${name}`);
+    }
+
+    // TAB E: Audit & Activity Monitor
+    function renderOwnerAudit() {
+      $('#main-view').innerHTML = `
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+          <div>
+            <h3 class="mb-1">Audit &amp; Activity Monitor</h3>
+            <p class="text-muted mb-0">Platform-wide log of permission changes, subscription grants, registrations, and logins.</p>
+          </div>
+          <button class="btn btn-carbon" onclick="exportOwnerPlatformCSV()">Export Audit CSV</button>
+        </div>
+
+        <div class="bento-card p-2">
+          <div class="table-responsive">
+            <table class="bento-table">
+              <thead><tr><th>Timestamp</th><th>Actor</th><th>Category</th><th>Event Description</th></tr></thead>
+              <tbody>
+                ${state.auditLogs.map((l) => `
+                  <tr>
+                    <td class="text-muted small">${esc(l.time)}</td>
+                    <td class="fw-bold">${esc(l.actor)}</td>
+                    <td><span class="badge bg-light text-dark border rounded-pill px-3">${esc(l.category)}</span></td>
+                    <td>${esc(l.action)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // TAB F: Owner Settings & Security
+    function renderOwnerSettings() {
+      $('#main-view').innerHTML = `
+        <div class="mb-4">
+          <h3 class="mb-1">Owner Settings &amp; Security</h3>
+          <p class="text-muted mb-0">Update App Owner credentials and control global platform registration policies.</p>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="bento-card h-100">
+              <h5 class="mb-3" style="font-size:16px;">App Owner Credentials</h5>
+              <div class="mb-3">
+                <label class="field-label" for="own-set-user">Owner Username</label>
+                <input id="own-set-user" type="text" class="form-control" value="${esc(state.owner.username)}">
+              </div>
+              <div class="mb-3">
+                <label class="field-label" for="own-set-email">Owner Email</label>
+                <input id="own-set-email" type="email" class="form-control" value="${esc(state.owner.email)}">
+              </div>
+              <div class="mb-3">
+                <label class="field-label" for="own-set-pass">Owner Password</label>
+                <input id="own-set-pass" type="text" class="form-control" value="${esc(state.owner.password)}">
+              </div>
+              <button class="btn btn-carbon" onclick="saveOwnerCredentials()">Update Owner Credentials</button>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="bento-card mb-4">
+              <h5 class="mb-3" style="font-size:16px;">Global Platform Controls</h5>
+              <div class="d-flex justify-content-between align-items-center py-2 mb-3 border-bottom">
+                <div>
+                  <div class="fw-bold small">Allow Public Business Self-Registration</div>
+                  <div class="text-muted" style="font-size:11.5px;">When OFF, only the App Owner can provision new stores.</div>
+                </div>
+                <div class="form-check form-switch m-0">
+                  <input class="form-check-input" type="checkbox" ${state.platformSettings.allowPublicRegistration ? 'checked' : ''}
+                         onchange="state.platformSettings.allowPublicRegistration=this.checked;persist();showToast('Registration policy updated');">
+                </div>
+              </div>
+
+              <div class="mb-2">
+                <label class="field-label" for="own-def-plan">Default Plan for New Signups</label>
+                <select id="own-def-plan" class="form-select" onchange="state.platformSettings.defaultSignupPlan=this.value;persist();showToast('Default signup plan updated');">
+                  <option value="free" ${state.platformSettings.defaultSignupPlan === 'free' ? 'selected' : ''}>Free Starter</option>
+                  <option value="pro_trial" ${state.platformSettings.defaultSignupPlan === 'pro_trial' ? 'selected' : ''}>14-Day Pro Growth Trial</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="bento-card" style="border-color:#FFD8CE;">
+              <h6 class="fw-bold text-danger mb-1">Reset Entire Demo Platform</h6>
+              <p class="text-muted small mb-3">Restore default App Owner credentials, 3 demo businesses, and initial telemetry.</p>
+              <button class="btn btn-ghost text-danger w-100" onclick="confirmResetPlatform()">Reset Platform Data</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveOwnerCredentials() {
+      const u = $('#own-set-user').value.trim();
+      const e = $('#own-set-email').value.trim();
+      const p = $('#own-set-pass').value.trim();
+      if (!u || !p) return showToast('Username and password are required');
+      state.owner.username = u;
+      state.owner.email = e || state.owner.email;
+      state.owner.password = p;
+      addAuditLog(u, 'Security', 'Updated App Owner login credentials');
+      persist();
+      showToast('App Owner credentials updated');
+    }
+
+    function exportOwnerPlatformCSV() {
+      const headers = ['Business', 'Sector', 'Status', 'Plan', 'Billing', 'Valid Until', 'Seats Used', 'Max Seats', 'Products', 'Max Products', 'Monthly Ops'];
+      const rows = state.businesses.map((b) => [
+        b.name, b.sector, b.accessStatus, b.subscription.planId, b.subscription.billingType, b.subscription.validUntil,
+        b.teamUsers.length, b.quotas.maxUsers, b.products.length, b.quotas.maxProducts, b.monthlyOps
+      ].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','));
+      downloadCSV([headers.join(','), ...rows].join('\n'), 'stockwise_owner_platform_report.csv');
+      showToast('Platform CSV exported');
+    }
+
+    /* =====================================================================
+       7. BUSINESS PORTAL VIEWS (8 MODULES + LIVE PERMISSION/QUOTA ENFORCEMENT)
+       ===================================================================== */
+    function renderRestrictedCard(moduleName) {
+      $('#main-view').innerHTML = `
+        <div class="bento-card text-center py-5 mx-auto" style="max-width: 540px;">
+          <div class="mx-auto mb-3 d-grid place-items-center" style="width:56px;height:56px;border-radius:16px;background:var(--bad-bg);color:var(--bad);font-size:24px;">🔒</div>
+          <h4 class="mb-2">${esc(moduleName)} Restricted</h4>
+          <p class="text-muted mb-4">
+            This module is currently locked by the <b>App Owner</b> for your subscription tier. Contact your platform administrator or upgrade your plan to unlock access.
+          </p>
+          <button class="btn btn-carbon" onclick="navigate('profile')">View My Subscription &amp; Access Rights</button>
+        </div>
+      `;
+    }
+
+    function getReadOnlyBanner(biz) {
+      if (biz.accessStatus !== 'Read-Only Mode') return '';
+      return `
+        <div class="alert alert-warning d-flex align-items-center justify-content-between rounded-4 py-2.5 px-3 mb-4 border-0" style="background: var(--warn-bg); color: #92400E;">
+          <span class="small fw-bold">⚠️ Read-Only Mode Active: The App Owner has restricted creating, editing, or deleting records.</span>
+        </div>
+      `;
+    }
+
+    function guardWriteAction(biz) {
+      if (biz.accessStatus === 'Read-Only Mode') {
+        showToast('Blocked: Account is in Read-Only Mode (Set by App Owner)');
+        return false;
+      }
+      return true;
+    }
+
+    // 1. Business Dashboard
+    function renderBizDashboard() {
+      const biz = getActiveBusiness();
+      if (!biz.permissions.dashboard) return renderRestrictedCard('Dashboard');
+
+      const totalSales = biz.sales.reduce((s, r) => s + r.qty * r.unitPrice, 0);
+      const totalUnits = biz.products.reduce((s, p) => s + p.qty, 0);
+      const stockVal = biz.products.reduce((s, p) => s + p.qty * p.price, 0);
+      const okCnt = biz.products.filter((p) => p.qty > p.reorder).length;
+      const alertCnt = biz.products.length - okCnt;
+      const okPct = Math.round((okCnt / Math.max(1, biz.products.length)) * 100);
+
+      const catSlices = [
+        { name: biz.products[0]?.category || 'Primary', pct: 38 },
+        { name: biz.products[1]?.category || 'Core', pct: 26 },
+        { name: biz.products[2]?.category || 'General', pct: 20 },
+        { name: 'Other', pct: 16 }
+      ];
+
+      $('#main-view').innerHTML = `
+        ${getReadOnlyBanner(biz)}
+        <div class="bento-dashboard">
+          <div class="bento-left-stack">
+            <div class="hero-kpis">
+              <div class="hero-card dark">
+                <div>
+                  <div class="hero-top"><span>Total Orders</span><span style="cursor:pointer;" onclick="navigate('sales')">↗</span></div>
+                  <div class="hero-metric-row"><div class="hero-value">${formatCompactMoney(totalSales)}</div><span class="hero-trend up">↗ +14%</span></div>
+                  <div class="hero-sub">${formatCompactMoney(totalSales * 0.86)} last month</div>
+                </div>
+                <svg viewBox="0 0 240 62" class="w-100 mt-2" style="overflow:visible;">
+                  <path d="M 8 44 C 45 24, 78 48, 118 32 C 148 18, 165 20, 178 16 C 198 11, 218 14, 234 8" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+                  <circle cx="178" cy="16" r="3.5" fill="#1C1C1E" stroke="#FFFFFF" stroke-width="2"/>
+                  <g transform="translate(148, -6)"><rect width="62" height="18" rx="6" fill="#FFFFFF"/><text x="31" y="12.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1C1C1E">${formatCompactMoney(totalSales / 3)}</text></g>
+                </svg>
+              </div>
+
+              <div class="hero-card coral">
+                <div>
+                  <div class="hero-top"><span>Units on Hand</span><span style="cursor:pointer;" onclick="navigate('stock')">↗</span></div>
+                  <div class="hero-metric-row"><div class="hero-value">${totalUnits.toLocaleString('en-IN')}</div><span class="hero-trend">↗ +79%</span></div>
+                  <div class="hero-sub">${biz.products.length} / ${biz.quotas.maxProducts >= 9999 ? '∞' : biz.quotas.maxProducts} product quota used</div>
+                </div>
+                <div>
+                  <div class="coral-bar-wrap">
+                    <div class="coral-bar-white" style="width:${Math.max(24, okPct)}%;">${okPct}%</div>
+                    <div class="coral-bar-dark" style="width:${Math.max(22, 100 - okPct)}%;">${100 - okPct}%</div>
+                  </div>
+                  <div class="d-flex justify-content-between mt-2" style="font-size:11px;font-weight:700;">
+                    <span>● Healthy (${okCnt})</span><span>● Alert (${alertCnt})</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="hero-card slate">
+                <div>
+                  <div class="hero-top"><span>Total Revenue &amp; Stock</span><span style="cursor:pointer;" onclick="navigate('reports')">↗</span></div>
+                  <div class="hero-metric-row"><div class="hero-value">${formatCompactMoney(stockVal)}</div><span class="hero-trend">↗ +21%</span></div>
+                  <div class="hero-sub">Current inventory valuation</div>
+                </div>
+                <svg viewBox="0 0 240 60" class="w-100 mt-2">
+                  <defs><pattern id="bizHatch" width="4" height="4" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="4" stroke="#B4B8C2" stroke-width="1.5"/></pattern></defs>
+                  ${['M','T','W','T','F','S','S'].map((d, i) => `<rect x="${10 + i * 33}" y="${44 - [22, 28, 25, 24, 36, 20, 22][i]}" width="16" height="${[22, 28, 25, 24, 36, 20, 22][i]}" rx="4" fill="${i === 4 ? '#1C1C1E' : 'url(#bizHatch)'}"/>`).join('')}
+                </svg>
+              </div>
+            </div>
+
+            ${renderInteractiveColumnChart('Total Orders', 'Restock', 'Sold', state.monthlyAdoption, false)}
+
+            <div class="bento-card">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0" style="font-size:16.5px;">Product sales</h5>
+                <button class="btn btn-sm btn-coral py-1 px-3" onclick="openBizProductModal()">+ Add Product</button>
+              </div>
+              <div class="table-responsive">
+                <table class="bento-table">
+                  <thead><tr><th>Item</th><th>Stock</th><th>Old price</th><th>Sale</th><th>New price</th><th class="text-end">Items sold</th></tr></thead>
+                  <tbody>
+                    ${biz.products.slice(0, 5).map((p) => {
+                      const net = p.price * (1 - (p.discount || 0) / 100);
+                      return `
+                        <tr>
+                          <td><div class="d-flex align-items-center gap-3"><div class="item-thumb">${p.icon || '📦'}</div><div><div class="fw-bold">${esc(p.name)}</div><div class="text-muted small">${esc(p.sku)}</div></div></div></td>
+                          <td class="fw-bold">${p.qty}</td>
+                          <td class="text-muted">${formatMoney(p.price)}</td>
+                          <td class="fw-bold text-success">${p.discount || 0}%</td>
+                          <td class="fw-bold">${formatMoney(net)}</td>
+                          <td class="text-end fw-bold">${p.soldCount || 0}</td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="bento-right-stack">
+            ${renderHatchedDonutCard('Top categories', catSlices, 'reports')}
+            <div class="export-wrap">
+              <button type="button" class="btn btn-carbon w-100 d-flex align-items-center justify-content-center gap-2" style="height:54px;border-radius:18px;" onclick="exportBizCSV()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Export statistics</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 2. Business Products
+    let bizProdSearch = '';
+    let bizProdFilter = 'all';
+    let editingBizProdId = null;
+
+    function setBizProdSearch(val) {
+      bizProdSearch = val;
+      renderBizProducts();
+      const e = $('#bp-q');
+      if (e) {
+        e.focus();
+        e.setSelectionRange(e.value.length, e.value.length);
+      }
+    }
+
+    function setBizProdFilter(status) {
+      bizProdFilter = status;
+      renderBizProducts();
+    }
+
+    function renderBizProducts() {
+      const biz = getActiveBusiness();
+      if (!biz.permissions.products) return renderRestrictedCard('Product Management');
+
+      const list = biz.products.filter((p) => {
+        const okF = bizProdFilter === 'all' || getStockStatus(p).key === bizProdFilter;
+        const okQ = `${p.name} ${p.sku} ${p.category}`.toLowerCase().includes(bizProdSearch.toLowerCase());
+        return okF && okQ;
+      });
+
+      $('#main-view').innerHTML = `
+        ${getReadOnlyBanner(biz)}
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+          <div>
+            <h3 class="mb-1">Product Management</h3>
+            <p class="text-muted mb-0">Quota used: <b>${biz.products.length} / ${biz.quotas.maxProducts >= 9999 ? 'Unlimited' : biz.quotas.maxProducts}</b> products</p>
+          </div>
+          <button class="btn btn-coral" onclick="openBizProductModal()">+ Add Product</button>
+        </div>
+
+        <div class="bento-card mb-4 p-3">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <input id="bp-q" type="text" class="form-control" style="max-width:340px;" placeholder="Search name, SKU, category..."
+              value="${esc(bizProdSearch)}" oninput="setBizProdSearch(this.value)">
+            <div class="d-flex gap-2">
+              ${[['all', 'All'], ['ok', 'In Stock'], ['low', 'Low Stock'], ['out', 'Out of Stock']].map(([k, l]) => `
+                <button class="filter-chip ${bizProdFilter === k ? 'active' : ''}" onclick="setBizProdFilter('${k}')">${l}</button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="bento-card p-2">
+          <div class="table-responsive">
+            <table class="bento-table">
+              <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+              <tbody>
+                ${list.map((p) => `
+                  <tr>
+                    <td><div class="d-flex align-items-center gap-3"><div class="item-thumb">${p.icon || '📦'}</div><div><div class="fw-bold">${esc(p.name)}</div><div class="text-muted small">${esc(p.sku)}</div></div></div></td>
+                    <td>${esc(p.category)}</td>
+                    <td class="fw-bold">${formatMoney(p.price)}</td>
+                    <td><b>${p.qty}</b> <span class="text-muted small">(Min ${p.reorder})</span></td>
+                    <td><span class="status-pill ${getStockStatus(p).cls}">${getStockStatus(p).label}</span></td>
+                    <td class="text-end text-nowrap">
+                      <button class="btn btn-sm btn-ghost me-1" onclick="openBizProductModal(${p.id})">Edit</button>
+                      <button class="btn btn-sm btn-ghost text-danger" onclick="deleteBizProduct(${p.id})">Delete</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openBizProductModal(id = null) {
+      const biz = getActiveBusiness();
+      if (!guardWriteAction(biz)) return;
+      if (!id && biz.products.length >= biz.quotas.maxProducts) {
+        showToast(`Product quota reached (${biz.quotas.maxProducts}). Ask App Owner to upgrade plan.`);
+        return;
+      }
+      editingBizProdId = id;
+      const p = id ? biz.products.find((x) => x.id === id) : { name: '', icon: '👕', sku: `SKU-${state.nextId}`, category: 'General', costPrice: '', price: '', discount: 0, qty: 20, reorder: 10 };
+      $('#productModalTitle').textContent = id ? 'Edit Product' : 'Add Product';
+      $('#pm-name').value = p.name;
+      $('#pm-icon').value = p.icon || '📦';
+      $('#pm-sku').value = p.sku;
+      $('#pm-cat').value = p.category;
+      $('#pm-cost').value = p.costPrice;
+      $('#pm-price').value = p.price;
+      $('#pm-disc').value = p.discount || 0;
+      $('#pm-qty').value = p.qty;
+      $('#pm-reorder').value = p.reorder;
+      bootstrap.Modal.getOrCreateInstance($('#productModal')).show();
+    }
+
+    function saveBusinessProduct() {
+      const biz = getActiveBusiness();
+      if (!guardWriteAction(biz)) return;
+      const p = {
+        name: $('#pm-name').value.trim(),
+        icon: $('#pm-icon').value,
+        sku: $('#pm-sku').value.trim(),
+        category: $('#pm-cat').value.trim() || 'General',
+        costPrice: parseFloat($('#pm-cost').value) || 0,
+        price: parseFloat($('#pm-price').value),
+        discount: parseInt($('#pm-disc').value) || 0,
+        qty: parseInt($('#pm-qty').value) || 0,
+        reorder: parseInt($('#pm-reorder').value) || 0
+      };
+      if (!p.name || !p.sku || isNaN(p.price)) return showToast('Fill required product fields');
+
+      if (editingBizProdId) {
+        Object.assign(biz.products.find((x) => x.id === editingBizProdId), p);
+      } else {
+        biz.products.unshift({ id: state.nextId++, ...p, soldCount: 0 });
+      }
+      biz.monthlyOps = (biz.monthlyOps || 0) + 1;
+      persist();
+      bootstrap.Modal.getInstance($('#productModal')).hide();
+      renderCurrentView();
+      showToast('Product saved');
+    }
+
+    function deleteBizProduct(id) {
+      const biz = getActiveBusiness();
+      if (!guardWriteAction(biz)) return;
+      $('#confirmTitle').textContent = 'Delete Product?';
+      $('#confirmText').textContent = 'Remove this product from your catalog?';
+      $('#confirmActionBtn').onclick = () => {
+        biz.products = biz.products.filter((x) => x.id !== id);
+        persist();
+        bootstrap.Modal.getInstance($('#confirmModal')).hide();
+        renderBizProducts();
+        showToast('Product deleted');
+      };
+      bootstrap.Modal.getOrCreateInstance($('#confirmModal')).show();
+    }
+
+    // 3. Stock Management
+    function renderBizStock() {
+      const biz = getActiveBusiness();
+      if (!biz.permissions.stock) return renderRestrictedCard('Stock Management');
+      const low = biz.products.filter((p) => p.qty <= p.reorder);
+
+      $('#main-view').innerHTML = `
+        ${getReadOnlyBanner(biz)}
+        <h3 class="mb-1">Stock Management</h3>
+        <p class="text-muted mb-4">Adjust shelf stock, monitor reorder alerts, and audit movements.</p>
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <div class="bento-card mb-4">
+              <h6 class="fw-bold mb-3">Quick Stock Adjustment</h6>
+              <select id="adj-pid" class="form-select mb-2">${biz.products.map((p) => `<option value="${p.id}">${esc(p.name)} (${p.qty})</option>`).join('')}</select>
+              <div class="row g-2 mb-2">
+                <div class="col-6"><select id="adj-dir" class="form-select"><option value="add">Add (+)</option><option value="sub">Remove (-)</option></select></div>
+                <div class="col-6"><input id="adj-qty" type="number" min="1" value="5" class="form-control"></div>
+              </div>
+              <select id="adj-reason" class="form-select mb-3"><option value="Restock">Restock</option><option value="Damaged">Damaged</option><option value="Returned">Returned</option><option value="Audit">Audit Correction</option></select>
+              <button class="btn btn-carbon w-100" onclick="applyBizStockAdj()">Apply Adjustment</button>
+            </div>
+            <div class="bento-card">
+              <h6 class="fw-bold mb-2">Low &amp; Out-of-Stock (${low.length})</h6>
+              ${low.length === 0 ? `<div class="text-muted small">All items healthy.</div>` : low.map((p) => `
+                <div class="d-flex justify-content-between py-2 border-bottom small">
+                  <b>${esc(p.name)}</b><span class="status-pill ${getStockStatus(p).cls}">${p.qty} left</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="bento-card p-2">
+              <div class="table-responsive">
+                <table class="bento-table">
+                  <thead><tr><th>Product</th><th>Reorder</th><th>Available</th><th class="text-end">Step</th></tr></thead>
+                  <tbody>
+                    ${biz.products.map((p) => `
+                      <tr>
+                        <td class="fw-bold">${p.icon || '📦'} ${esc(p.name)}</td>
+                        <td>${p.reorder}</td>
+                        <td><span class="status-pill ${getStockStatus(p).cls}">${p.qty}</span></td>
+                        <td class="text-end">
+                          <button class="btn btn-sm btn-ghost px-2" onclick="stepBizQty(${p.id}, -1)">-1</button>
+                          <button class="btn btn-sm btn-ghost px-2" onclick="stepBizQty(${p.id}, 1)">+1</button>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function applyBizStockAdj() {
+      const biz = getActiveBusiness();
+      if (!guardWriteAction(biz)) return;
+      const p = biz.products.find((x) => x.id === Number($('#adj-pid').value));
+      const qty = parseInt($('#adj-qty').value) || 0;
+      const delta = $('#adj-dir').value === 'add' ? qty : -qty;
+      if (!p || p.qty + delta < 0) return showToast('Invalid adjustment');
+      p.qty += delta;
+      biz.adjustments.unshift({ id: state.nextId++, date: daysAgo(0), pid: p.id, delta, reason: $('#adj-reason').value });
+      biz.monthlyOps = (biz.monthlyOps || 0) + 1;
+      persist();
+      renderBizStock();
+      showToast('Stock updated');
+    }
+
+    function stepBizQty(id, delta) {
+      const biz = getActiveBusiness();
+      if (!guardWriteAction(biz)) return;
+      const p = biz.products.find((x) => x.id === id);
+      if (!p || p.qty + delta < 0) return showToast('Cannot go below 0');
+      p.qty += delta;
+      persist();
+      renderBizStock();
+    }
+
+    // 4. Purchases
+    function renderBizPurchases() {
+      const biz = getActiveBusiness();
+      if (!biz.permissions.purchases) return renderRestrictedCard('Purchase Management');
+      $('#main-view').innerHTML = `
+        ${getReadOnlyBanner(biz)}
+        <h3 class="mb-1">Purchase Management</h3>
+        <p class="text-muted mb-4">Record supplier deliveries. Available stock increments automatically.</p>
+        <div class="row g-4">
+          <div class="col-lg-4">
+            <div class="bento-card">
+              <h6 class="fw-bold mb-3">Record Purchase</h6>
+              <select id="pur-pid" class="form-select mb-2">${biz.products.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>
+              <div class="row g-2 mb-2">
+                <div class="col-6"><label class="field-label">Qty</label><input id="pur-qty" type="number" min="1" value="20" class="form-control"></div>
+                <div class="col-6"><label class="field-label">Unit Cost</label><input id="pur-cost" type="number" min="0" value="100" class="form-control"></div>
+              </div>
+              <input id="pur-sup" type="text" class="form-control mb-3" placeholder="Supplier Name">
+              <button class="btn btn-coral w-100" onclick="submitBizPur()">Record Purchase</button>
+            </div>
+          </div>
+          <div class="col-lg-8">
+            <div class="bento-card p-2">
+              <div class="table-responsive">
+                <table class="bento-table">
+                  <thead><tr><th>Date</th><th>Product</th><th>Supplier</th><th>Qty</th><th class="text-end">Total</th></tr></thead>
+                  <tbody>
+                    ${biz.purchases.map((r) => `<tr><td class="small text-muted">${r.date}</td><td class="fw-bold">${esc((biz.products.find((x) => x.id === r.pid) || {}).name || 'Item')}</td><td>${esc(r.supplier)}</td><td>+${r.qty}</td><td class="text-end fw-bold">${formatMoney(r.qty * r.unitCost)}</td></tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitBizPur() {
+      const biz = getActiveBusiness();
+      if (!guardWriteAction(biz)) return;
+      const p = biz.products.find((x) => x.id === Number($('#pur-pid').value));
+      const qty = parseInt($('#pur-qty').value) || 0;
+      const cost = parseFloat($('#pur-cost').value) || 0;
+      if (!p || qty <= 0) return showToast('Enter valid quantity');
+      p.qty += qty;
+      biz.purchases.unshift({ id: state.nextId++, date: daysAgo(0), pid: p.id, qty, unitCost: cost, supplier: $('#pur-sup').value.trim() || 'Supplier' });
+      biz.monthlyOps = (biz.monthlyOps || 0) + 1;
+      persist();
+      renderBizPurchases();
+      showToast('Purchase recorded');
+    }
+
+    // 5. Sales
+    function renderBizSales() {
+      const biz = getActiveBusiness();
+      if (!biz.permissions.sales) return renderRestrictedCard('Sales Management');
+      $('#main-view').innerHTML = `
+        ${getReadOnlyBanner(biz)}
+        <h3 class="mb-1">Sales Management</h3>
+        <p class="text-muted mb-4">Record customer sales. Stock deducts automatically with oversell protection.</p>
+        <div class="row g-4">
+          <div class="col-lg-4">
+            <div class="bento-card">
+              <h6 class="fw-bold mb-3">Record Sale</h6>
+              <select id="sal-pid" class="form-select mb-2">${biz.products.map((p) => `<option value="${p.id}">${esc(p.name)} (${p.qty} left)</option>`).join('')}</select>
+              <div class="row g-2 mb-2">
+                <div class="col-6"><label class="field-label">Qty</label><input id="sal-qty" type="number" min="1" value="2" class="form-control"></div>
+                <div class="col-6"><label class="field-label">Unit Price</label><input id="sal-price" type="number" min="0" value="500" class="form-control"></div>
+              </div>
+              <input id="sal-cust" type="text" class="form-control mb-3" placeholder="Customer Name">
+              <button class="btn btn-coral w-100" onclick="submitBizSal()">Record Sale</button>
+            </div>
+          </div>
+          <div class="col-lg-8">
+            <div class="bento-card p-2">
+              <div class="table-responsive">
+                <table class="bento-table">
+                  <thead><tr><th>Date</th><th>Product</th><th>Customer</th><th>Qty</th><th class="text-end">Total</th></tr></thead>
+                  <tbody>
+                    ${biz.sales.map((r) => `<tr><td class="small text-muted">${r.date}</td><td class="fw-bold">${esc((biz.products.find((x) => x.id === r.pid) || {}).name || 'Item')}</td><td>${esc(r.party)}</td><td>-${r.qty}</td><td class="text-end fw-bold">${formatMoney(r.qty * r.unitPrice)}</td></tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitBizSal() {
+      const biz = getActiveBusiness();
+      if (!guardWriteAction(biz)) return;
+      const p = biz.products.find((x) => x.id === Number($('#sal-pid').value));
+      const qty = parseInt($('#sal-qty').value) || 0;
+      const price = parseFloat($('#sal-price').value) || 0;
+      if (!p || qty <= 0) return showToast('Enter valid quantity');
+      if (p.qty < qty) return showToast(`Insufficient stock (${p.qty} available)`);
+      p.qty -= qty;
+      p.soldCount = (p.soldCount || 0) + qty;
+      biz.sales.unshift({ id: state.nextId++, date: daysAgo(0), pid: p.id, qty, unitPrice: price, party: $('#sal-cust').value.trim() || 'Walk-in', channel: 'Retail' });
+      biz.monthlyOps = (biz.monthlyOps || 0) + 1;
+      persist();
+      renderBizSales();
+      showToast('Sale recorded');
+    }
+
+    // 6. Reports
+    function renderBizReports() {
+      const biz = getActiveBusiness();
+      if (!biz.permissions.reports) return renderRestrictedCard('Reports & Analytics');
+      const salesTot = biz.sales.reduce((s, r) => s + r.qty * r.unitPrice, 0);
+      const purTot = biz.purchases.reduce((s, r) => s + r.qty * r.unitCost, 0);
+      $('#main-view').innerHTML = `
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div><h3 class="mb-1">Reports &amp; Analytics</h3><p class="text-muted mb-0">Financial summary &amp; stock valuation</p></div>
+          <button class="btn btn-carbon" onclick="exportBizCSV()">Export CSV</button>
+        </div>
+        <div class="row g-3 mb-4">
+          <div class="col-md-4"><div class="bento-card" style="background:var(--carbon);color:#fff;"><div class="small opacity-75">Total Sales</div><div class="fs-3 fw-bold">${formatCompactMoney(salesTot)}</div></div></div>
+          <div class="col-md-4"><div class="bento-card" style="background:var(--coral);color:#fff;"><div class="small opacity-75">Total Purchases</div><div class="fs-3 fw-bold">${formatCompactMoney(purTot)}</div></div></div>
+          <div class="col-md-4"><div class="bento-card" style="background:var(--surface-slate);"><div class="small text-muted">Net Margin</div><div class="fs-3 fw-bold">${formatCompactMoney(salesTot - purTot)}</div></div></div>
+        </div>
+        <div class="bento-card p-2">
+          <div class="table-responsive">
+            <table class="bento-table">
+              <thead><tr><th>Product</th><th>Stock</th><th>Valuation</th><th>Status</th></tr></thead>
+              <tbody>
+                ${biz.products.map((p) => `<tr><td class="fw-bold">${esc(p.name)}</td><td>${p.qty}</td><td class="fw-bold">${formatMoney(p.qty * p.price)}</td><td><span class="status-pill ${getStockStatus(p).cls}">${getStockStatus(p).label}</span></td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportBizCSV() {
+      const biz = getActiveBusiness();
+      if (!biz.permissions.csvExport) {
+        showToast('CSV Export is locked by the App Owner for your plan.');
+        return;
+      }
+      const rows = ['SKU,Name,Category,Price,Stock,Reorder', ...biz.products.map((p) => `${p.sku},"${p.name}",${p.category},${p.price},${p.qty},${p.reorder}`)];
+      downloadCSV(rows.join('\n'), `${biz.name.toLowerCase().replace(/\s+/g, '_')}_stock.csv`);
+      showToast('Inventory CSV downloaded');
+    }
+
+    // 7. Business Profile & Subscription Rights
+    function renderBizProfile() {
+      const biz = getActiveBusiness();
+      const plan = PLAN_CATALOG[biz.subscription.planId] || PLAN_CATALOG.free;
+      const rem = daysRemaining(biz.subscription.validUntil);
+
+      $('#main-view').innerHTML = `
+        <h3 class="mb-1">Profile &amp; Subscription Rights</h3>
+        <p class="text-muted mb-4">Manage store details and view permissions granted by the App Owner.</p>
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="bento-card h-100">
+              <h5 class="mb-3" style="font-size:16px;">Store Information</h5>
+              <div class="mb-3"><label class="field-label">Owner Name</label><input id="pf-owner" class="form-control" value="${esc(biz.ownerName)}"></div>
+              <div class="mb-3"><label class="field-label">Business Name</label><input id="pf-name" class="form-control" value="${esc(biz.name)}"></div>
+              <div class="mb-3"><label class="field-label">Sector</label><input id="pf-sector" class="form-control" value="${esc(biz.sector)}"></div>
+              <button class="btn btn-coral" onclick="saveBizProfile()">Save Store Profile</button>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="bento-card h-100">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0" style="font-size:16px;">My Subscription &amp; Access Rights</h5>
+                <span class="plan-pill ${plan.pillClass}">${esc(plan.name)}</span>
+              </div>
+              <div class="p-3 rounded-4 mb-3" style="background: var(--bg-canvas);">
+                <div class="d-flex justify-content-between small mb-1"><span>Billing Type:</span><b>${esc(biz.subscription.billingType)}</b></div>
+                <div class="d-flex justify-content-between small mb-1"><span>Valid Until:</span><b>${esc(biz.subscription.validUntil)} (${rem >= 9999 ? 'Lifetime' : rem + 'd left'})</b></div>
+                <div class="d-flex justify-content-between small"><span>Product Quota:</span><b>${biz.products.length} / ${biz.quotas.maxProducts >= 9999 ? 'Unlimited' : biz.quotas.maxProducts}</b></div>
+              </div>
+              <div class="small fw-bold text-muted mb-2">Module Permissions (Controlled by App Owner):</div>
+              <div class="d-flex flex-wrap gap-2">
+                ${Object.entries(biz.permissions).map(([k, v]) => `
+                  <span class="status-pill ${v ? 'status-ok' : 'status-out'}">${v ? '✓' : '🔒'} ${k}</span>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveBizProfile() {
+      const biz = getActiveBusiness();
+      if (!guardWriteAction(biz)) return;
+      biz.ownerName = $('#pf-owner').value.trim() || biz.ownerName;
+      biz.name = $('#pf-name').value.trim() || biz.name;
+      biz.sector = $('#pf-sector').value.trim() || biz.sector;
+      persist();
+      bootApp();
+      showToast('Profile saved');
+    }
+
+    function confirmResetPlatform() {
+      $('#confirmTitle').textContent = 'Reset Entire Platform?';
+      $('#confirmText').textContent = 'Restore all demo businesses, default permissions, and App Owner credentials?';
+      $('#confirmActionBtn').onclick = () => {
+        state = createSeedState();
+        window.state = state;
+        state.session = { role: 'owner' };
+        persist();
+        bootstrap.Modal.getInstance($('#confirmModal')).hide();
+        bootApp();
+        showToast('Platform reset to defaults');
+      };
+      bootstrap.Modal.getOrCreateInstance($('#confirmModal')).show();
+    }
+
+    /* =====================================================================
+       8. VIEW DISPATCHER & APP BOOTSTRAP
+       ===================================================================== */
+    function renderCurrentView() {
+      const routes = {
+        'owner-overview': renderOwnerOverview,
+        'owner-access': renderOwnerAccessControl,
+        'owner-subscriptions': renderOwnerSubscriptions,
+        'owner-tenants': renderOwnerTenants,
+        'owner-audit': renderOwnerAudit,
+        'owner-settings': renderOwnerSettings,
+        dashboard: renderBizDashboard,
+        products: renderBizProducts,
+        stock: renderBizStock,
+        purchases: renderBizPurchases,
+        sales: renderBizSales,
+        reports: renderBizReports,
+        profile: renderBizProfile
+      };
+      (routes[currentRoute] || (isOwnerSession() ? renderOwnerOverview : renderBizDashboard))();
+    }
+
+    function bootApp() {
+      const loggedIn = Boolean(state.session && state.session.role);
+      $('#auth-screen').classList.toggle('d-none', loggedIn);
+      $('#app-shell').classList.toggle('d-none', !loggedIn);
+
+      if (!loggedIn) {
+        $('#owner-preview-banner').classList.add('d-none');
+        setAuthTab(authTab);
+        return;
+      }
+
+      const ownerMode = isOwnerSession();
+      const previewing = Boolean(state.session.previewingFromOwner);
+      $('#owner-preview-banner').classList.toggle('d-none', !previewing);
+
+      if (ownerMode) {
+        $('#hdr-role-badge').textContent = 'Owner Console';
+        $('#hdr-role-badge').className = 'role-pill-badge owner';
+        $('#hdr-entity-name').textContent = 'SaaS Control Plane';
+        $('#hdr-plan-pill').classList.add('d-none');
+        $('#hdr-user-name').textContent = state.owner.username;
+        $('#hdr-user-sub').textContent = 'App Owner';
+        $('#hdr-avatar').textContent = 'O';
+        if (!currentRoute.startsWith('owner-')) currentRoute = 'owner-overview';
+      } else {
+        const biz = getActiveBusiness();
+        if (!biz) {
+          state.session = null;
+          persist();
+          $('#auth-screen').classList.remove('d-none');
+          $('#app-shell').classList.add('d-none');
+          setAuthTab(authTab);
+          return;
+        }
+        const plan = PLAN_CATALOG[biz.subscription.planId] || PLAN_CATALOG.free;
+        const rem = daysRemaining(biz.subscription.validUntil);
+        $('#hdr-role-badge').textContent = 'Business';
+        $('#hdr-role-badge').className = 'role-pill-badge business';
+        $('#hdr-entity-name').textContent = biz.name;
+        $('#hdr-plan-pill').className = `plan-pill ${plan.pillClass}`;
+        $('#hdr-plan-pill').textContent = `${plan.name.split(' ')[0].toUpperCase()} · ${rem >= 9999 ? 'LIFETIME' : rem + 'd'}`;
+        $('#hdr-user-name').textContent = biz.ownerName;
+        $('#hdr-user-sub').textContent = biz.sector;
+        $('#hdr-avatar').textContent = biz.ownerName[0].toUpperCase();
+        if (previewing) {
+          $('#preview-banner-text').textContent = `Previewing UI & Permissions as ${biz.name} (${biz.accessStatus})`;
+        }
+        if (currentRoute.startsWith('owner-')) currentRoute = 'dashboard';
+      }
+
+      $('#curr-flag').textContent = state.currency === 'USD' ? '🇺🇸' : '🇮🇳';
+      $('#curr-code').textContent = state.currency;
+
+      updateCloudUI();
+      buildRail();
+      refreshNotifications();
+      renderCurrentView();
+    }
+
+    // Expose inline event handlers to window for <script type="module">
+    Object.assign(window, {
+      setAuthTab, setBizAuthMode, handleBusinessLogin, handleBusinessRegister,
+      handleForgotPassword, loginBusinessDirect, fillOwnerCredentials,
+      handleOwnerLogin, handleInitializeCloudOwner, previewAsBusiness,
+      returnToOwnerConsole, switchRolePortal, handleLogout, setCurrency,
+      navigate, navigateDefault, handleGlobalSearch, toggleNotifPopover,
+      openNotifTarget, openCloudSetupModal, copyFirestoreRules,
+      updateTenantStatus, toggleTenantPermission, updateTenantQuota,
+      applyAccessPreset, openGrantSubModal, submitGrantSubscription,
+      extendSub30Days, revokeSubToFree, submitProvisionBusiness,
+      saveOwnerCredentials, exportOwnerPlatformCSV, confirmResetPlatform,
+      openBizProductModal, saveBusinessProduct, deleteBizProduct,
+      applyBizStockAdj, stepBizQty, submitBizPur, submitBizSal,
+      exportBizCSV, saveBizProfile, renderOwnerAccessControl,
+      renderOwnerTenants, renderBizProducts, renderCurrentView, persist, state,
+      selectTenant, setTenantSearch, setTenantPlanFilter,
+      setBizProdSearch, setBizProdFilter
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      updateCloudUI();
+
+      if (isCloudMode && fbAuth) {
+        // Check if an App Owner has been initialized yet
+        try {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(fbAuth, __initial_auth_token);
+          }
+        } catch (e) {
+          console.warn('Initial token sign-in skipped:', e.message);
+        }
+
+        // Permanent session listener across refreshes & devices
+        onAuthStateChanged(fbAuth, async (user) => {
+          if (user && !user.isAnonymous) {
+            try {
+              const uSnap = await getDoc(docRef('users', user.uid));
+              if (uSnap.exists()) {
+                const prof = uSnap.data();
+                if (prof.role === 'owner') {
+                  state.session = { role: 'owner', uid: user.uid };
+                } else if (prof.businessId) {
+                  const bSnap = await getDoc(docRef('businesses', prof.businessId));
+                  if (bSnap.exists()) {
+                    const bizData = bSnap.data();
+                    const idx = state.businesses.findIndex((b) => b.id === bizData.id);
+                    if (idx >= 0) state.businesses[idx] = bizData;
+                    else state.businesses.push(bizData);
+                  }
+                  state.session = { role: 'business', businessId: prof.businessId, uid: user.uid, previewingFromOwner: false };
+                }
+                startCloudListeners();
+                bootApp();
+                return;
+              }
+            } catch (err) {
+              console.warn('Cloud session restore error:', err.message);
+            }
+          }
+          bootApp();
+        });
+      } else {
+        bootApp();
+      }
+    });
+  </script>
+</body>
+</html>
