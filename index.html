@@ -1503,7 +1503,7 @@ service cloud.firestore {
     let fbAuth = null;
     let fbDb = null;
     let isCloudMode = false;
-    let cloudOwnerInitialized = false;
+    let cloudOwnerInitialized = true;
     let unsubscribes = [];
 
     if (activeFirebaseConfig) {
